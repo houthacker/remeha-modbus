@@ -146,8 +146,8 @@ class DhwHysteresisEntity(RemehaZonedNumberEntity):
 
     _attr_has_entity_name = True
     _attr_device_class = NumberDeviceClass.TEMPERATURE
-    _attr_native_max_value = Limits.HYSTERESIS_MAX_TEMP
-    _attr_native_min_value = Limits.HYSTERESIS_MIN_TEMP
+    _attr_native_max_value = float(Limits.HYSTERESIS_MAX_TEMP)
+    _attr_native_min_value = float(Limits.HYSTERESIS_MIN_TEMP)
     _attr_native_step = TEMPERATURE_STEP
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
     _attr_should_poll = False
