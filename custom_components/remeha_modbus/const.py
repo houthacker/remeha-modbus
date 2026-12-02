@@ -488,7 +488,7 @@ REMEHA_SENSORS: tuple[SensorEntityDescription, ...] = (
     ),
     SensorEntityDescription(  # 9202
         key="varHpInternalDhwSetpoint",
-        name="hybrid_internal_dhw_setpoint",
+        name="hybrid_internal_setpoint",
         native_unit_of_measurement="°C",
         state_class=SensorStateClass.MEASUREMENT,
     ),
