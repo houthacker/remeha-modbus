@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 import pytest
+from aio_remeha_modbus.gtw08 import GTW08
 from homeassistant.components.number import NumberDeviceClass
 from homeassistant.components.number.const import ATTR_MAX, ATTR_MIN, ATTR_STEP
 from homeassistant.components.number.const import DOMAIN as NumberDomain
@@ -10,6 +11,8 @@ from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_UNIT_OF_MEASUREMENT, Uni
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from modbus_connection.mock import MockModbusUnit
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.remeha_modbus.const import DOMAIN
 
@@ -69,6 +72,41 @@ async def test_dhw_hysteresis(
         hysteresis = hass.states.get(hysteresis.entity_id)
         assert hysteresis is not None
         assert hysteresis.state == "20.0"
+
+
+@pytest.mark.parametrize(
+    ("attribute", "expected"),
+    [
+        pytest.param(ATTR_MIN, 0.0, id="min"),
+        pytest.param(ATTR_MAX, 40.0, id="max"),
+    ],
+)
+async def test_dhw_hysteresis_limits_are_floats(
+    *,
+    hass: HomeAssistant,
+    remeha_api: GTW08,
+    mock_config_entry: MockConfigEntry,
+    remeha_modbus_unit: MockModbusUnit,
+    attribute: str,
+    expected: float,
+):
+    """Test that the DHW hysteresis limits are plain floats, not Limits enum members."""
+
+    with patch(
+        "aio_remeha_modbus.gtw08.GTW08",
+        new=lambda *args, **kwargs: remeha_api,
+    ):
+        await setup_platform(
+            hass=hass, config_entry=mock_config_entry, remeha_modbus_unit=remeha_modbus_unit
+        )
+        await hass.async_block_till_done()
+
+        hysteresis = hass.states.get("number.remeha_modbus_test_hub_dhw_hysteresis")
+        assert hysteresis is not None
+
+        # Limits subclasses float, so an equality check alone would not catch enum leakage.
+        assert hysteresis.attributes[attribute] == expected
+        assert type(hysteresis.attributes[attribute]) is float
 
 
 async def test_summer_winter(
