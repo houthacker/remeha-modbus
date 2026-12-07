@@ -80,7 +80,6 @@ class RemehaSensorEntity(CoordinatorEntity[RemehaUpdateCoordinator], SensorEntit
 
     _attr_has_entity_name = True
     _attr_should_poll = False
-    _attr_translation_key = DOMAIN
 
     def __init__(
         self,
@@ -101,28 +100,29 @@ class RemehaSensorEntity(CoordinatorEntity[RemehaUpdateCoordinator], SensorEntit
             _LOGGER.warning("Sensor [%s] not attached to a parent device.", description.name)
 
         self._parent_device_id = parent_device_id
-        self._attr_name = description.name
-        self._attr_unique_id = str(description.name)
+        self._attr_unique_id = description.name
         self._attr_device_class = description.device_class
         self._attr_native_unit_of_measurement = description.native_unit_of_measurement
         self._attr_state_class = description.state_class
         self._attr_options = description.options
 
-        # ENUM sensors use their own translation key so their state values can be translated.
+        # Allow for custom translation keys
         if description.translation_key is not None:
             self._attr_translation_key = description.translation_key
+        else:
+            self._attr_translation_key = description.name
 
     @property
     def native_value(self):
         """Return the value of this sensor."""
 
-        value = self.coordinator.get_sensor_value(cast(str, self._attr_name))
+        value = self.coordinator.get_sensor_value(cast(str, self._attr_unique_id))
 
         if value is None:
             return None
 
         # For ENUM sensors, map the raw register value to a (translatable) option key.
-        options = REMEHA_ENUM_SENSOR_OPTIONS.get(cast(str, self._attr_name))
+        options = REMEHA_ENUM_SENSOR_OPTIONS.get(cast(str, self._attr_unique_id))
         if options is not None:
             return options.get(int(value))
 

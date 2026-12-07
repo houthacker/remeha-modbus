@@ -16,8 +16,8 @@ from custom_components.remeha_modbus.coordinator import RemehaUpdateCoordinator
 
 from .conftest import setup_platform
 
-TANK_TEMPERATURE_TOP = "sensor.remeha_modbus_test_hub_dhw_tank_temperature_top"
-TANK_TEMPERATURE_BOTTOM = "sensor.remeha_modbus_test_hub_dhw_tank_temperature_bottom"
+TANK_TEMPERATURE_TOP_UNIQUE_ID = "dhw_tank_temperature_top"
+TANK_TEMPERATURE_BOTTOM_UNIQUE_ID = "dhw_tank_temperature_bottom"
 
 
 async def test_sensors(hass: HomeAssistant, remeha_api, mock_config_entry, remeha_modbus_unit):
@@ -32,13 +32,18 @@ async def test_sensors(hass: HomeAssistant, remeha_api, mock_config_entry, remeh
         )
         await hass.async_block_till_done()
 
-        assert len(hass.states.async_all(domain_filter=SensorDomain)) == 38
+        assert len(hass.states.async_all(domain_filter=SensorDomain)) == 37
+        entity_registry = er.async_get(hass)
 
         for sd in REMEHA_SENSORS:
             assert isinstance(sd.name, str)
-            state = hass.states.get(f"sensor.remeha_modbus_test_hub_{sd.name}")
+
+            entity_id = entity_registry.async_get_entity_id(SensorDomain, DOMAIN, sd.name)
+            assert isinstance(entity_id, str)
+
+            state = hass.states.get(entity_id)
             assert state is not None
-            assert state.entity_id == f"sensor.remeha_modbus_test_hub_{sd.name}"
+            assert state.entity_id == entity_id
 
             # Sensor state must not be empty. See issue #107
             assert len(state.state) > 0
@@ -68,9 +73,16 @@ async def test_tank_temperature_sensors(
         assert mainboard.board_category.type is DeviceBoardType.CU_HW
 
         assert len(hass.states.async_all(domain_filter=SensorDomain)) == len(REMEHA_SENSORS) + 2
+        entity_registry = er.async_get(hass)
 
         # Top: register 1120 (0x14dc), bottom: the DHW zone current temperature, register 1119 (0x14c8).
-        for entity_id, expected in [(TANK_TEMPERATURE_TOP, 53.4), (TANK_TEMPERATURE_BOTTOM, 53.2)]:
+        for unique_id, expected in [
+            (TANK_TEMPERATURE_TOP_UNIQUE_ID, 53.4),
+            (TANK_TEMPERATURE_BOTTOM_UNIQUE_ID, 53.2),
+        ]:
+            entity_id = entity_registry.async_get_entity_id(SensorDomain, DOMAIN, unique_id)
+            assert isinstance(entity_id, str)
+
             state = hass.states.get(entity_id)
             assert state is not None
             assert float(state.state) == expected
@@ -90,8 +102,10 @@ async def test_tank_temperature_sensors(
         )
         assert device is not None
 
-        entity_registry = er.async_get(hass)
-        for entity_id in [TANK_TEMPERATURE_TOP, TANK_TEMPERATURE_BOTTOM]:
+        for unique_id in [TANK_TEMPERATURE_TOP_UNIQUE_ID, TANK_TEMPERATURE_BOTTOM_UNIQUE_ID]:
+            entity_id = entity_registry.async_get_entity_id(SensorDomain, DOMAIN, unique_id)
+            assert isinstance(entity_id, str)
+
             entry = entity_registry.async_get(entity_id)
             assert entry is not None
             assert entry.device_id == device.id
@@ -112,6 +126,7 @@ async def test_tank_temperature_sensors_update(
         )
         await hass.async_block_till_done()
 
+        entity_registry = er.async_get(hass)
         coordinator: RemehaUpdateCoordinator = mock_config_entry.runtime_data["coordinator"]
 
         # Top: 54.0 °C, bottom: 48.5 °C
@@ -123,11 +138,21 @@ async def test_tank_temperature_sensors_update(
         coordinator.async_update_listeners()
         await hass.async_block_till_done()
 
-        top = hass.states.get(TANK_TEMPERATURE_TOP)
+        top_entity_id = entity_registry.async_get_entity_id(
+            SensorDomain, DOMAIN, TANK_TEMPERATURE_TOP_UNIQUE_ID
+        )
+        assert isinstance(top_entity_id, str)
+
+        top = hass.states.get(top_entity_id)
         assert top is not None
         assert float(top.state) == 54.0
 
-        bottom = hass.states.get(TANK_TEMPERATURE_BOTTOM)
+        bottom_entity_id = entity_registry.async_get_entity_id(
+            SensorDomain, DOMAIN, TANK_TEMPERATURE_BOTTOM_UNIQUE_ID
+        )
+        assert isinstance(bottom_entity_id, str)
+
+        bottom = hass.states.get(bottom_entity_id)
         assert bottom is not None
         assert float(bottom.state) == 48.5
 

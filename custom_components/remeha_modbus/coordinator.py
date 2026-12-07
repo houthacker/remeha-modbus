@@ -272,7 +272,10 @@ class RemehaUpdateCoordinator(DataUpdateCoordinator):
             | {
                 field_name: getattr(self._api.main_control_monitoring, field_name)
                 for field_name in self._api.main_control_monitoring.resolved_fields
+                if field_name not in ["current_error", "error_priority"]
             }
+            # The current error must be shown as a user-readable error
+            | {"current_error": self._api.main_control_monitoring.error_as_str()}
             # The buffer tank fields have generic names, so prefix them to prevent collisions.
             | {
                 f"buffer_{field_name}": getattr(self._api.buffer_tank, field_name)

@@ -41,15 +41,15 @@ APPLIANCE_DEMAND_STATUS_DEVICE_CLASSES: Final[
 ] = {
     ApplianceDemandStatus.UNMIXED_CIRCUITS_RELEASED: BinarySensorDeviceClass.LOCK,
     ApplianceDemandStatus.MIXED_CIRCUITS_RELEASED: BinarySensorDeviceClass.LOCK,
-    ApplianceDemandStatus.VALVES_OPEN_OR_PUMP_RUNNING_SAFETY: BinarySensorDeviceClass.LOCK,
-    ApplianceDemandStatus.MANUAL_HEAT_DEMAND_ACTIVE: BinarySensorDeviceClass.HEAT,
-    ApplianceDemandStatus.COOLING_ALLOWED: BinarySensorDeviceClass.COLD,
+    ApplianceDemandStatus.VALVES_OPEN_OR_PUMP_RUNNING_SAFETY: BinarySensorDeviceClass.PROBLEM,
+    ApplianceDemandStatus.MANUAL_HEAT_DEMAND_ACTIVE: BinarySensorDeviceClass.RUNNING,
+    ApplianceDemandStatus.COOLING_ALLOWED: BinarySensorDeviceClass.LOCK,
     ApplianceDemandStatus.DHW_CIRCUITS_RELEASED: BinarySensorDeviceClass.LOCK,
     ApplianceDemandStatus.BURNER_UNIT_ACTIVE: BinarySensorDeviceClass.RUNNING,
 }
 
 MONITORING_STATUS_DEVICE_CLASSES: Final[dict[MonitoringStatus, BinarySensorDeviceClass | None]] = {
-    MonitoringStatus.FLAME_ON: BinarySensorDeviceClass.RUNNING,
+    MonitoringStatus.FLAME_ON: None,
     MonitoringStatus.HEAT_PUMP_ON: BinarySensorDeviceClass.RUNNING,
     MonitoringStatus.ELECTRICAL_BACKUP_ON: BinarySensorDeviceClass.RUNNING,
     MonitoringStatus.ELECTRICAL_BACKUP2_ON: BinarySensorDeviceClass.RUNNING,
@@ -60,10 +60,10 @@ MONITORING_STATUS_DEVICE_CLASSES: Final[dict[MonitoringStatus, BinarySensorDevic
     MonitoringStatus.APPLIANCE_PUMP_ON: BinarySensorDeviceClass.RUNNING,
     MonitoringStatus.THREE_WAY_VALVE_OPEN: BinarySensorDeviceClass.LOCK,
     MonitoringStatus.THREE_WAY_VALVE: BinarySensorDeviceClass.LOCK,
-    MonitoringStatus.THREE_WAY_VALVE_CLOSED: None,
-    MonitoringStatus.DHW_ACTIVE: BinarySensorDeviceClass.HEAT,
+    MonitoringStatus.THREE_WAY_VALVE_CLOSED: BinarySensorDeviceClass.LOCK,
+    MonitoringStatus.DHW_ACTIVE: BinarySensorDeviceClass.RUNNING,
     MonitoringStatus.CH_ACTIVE: BinarySensorDeviceClass.RUNNING,
-    MonitoringStatus.COOLING_ACTIVE: BinarySensorDeviceClass.COLD,
+    MonitoringStatus.COOLING_ACTIVE: BinarySensorDeviceClass.RUNNING,
 }
 
 
@@ -132,20 +132,14 @@ class RemehaBinarySensorEntity(CoordinatorEntity[RemehaUpdateCoordinator], Binar
 
         self._parent_device_id = parent_device_id
 
-        self._attr_name = name
         self._attr_unique_id = name
+        self._attr_translation_key = name
         self._attr_device_class = device_class
         self._state_func: Callable[[], bool | None] = state_func
 
     @callback
     def _handle_coordinator_update(self) -> None:
         return super()._handle_coordinator_update()
-
-    @cached_property
-    def translation_key(self) -> str:
-        """The translation key."""
-
-        return cast(str, self.name)
 
     @property
     def is_on(self) -> bool | None:

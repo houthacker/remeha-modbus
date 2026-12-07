@@ -260,10 +260,8 @@ REMEHA_ENUM_SENSOR_OPTIONS: Final[dict[str, dict[int, str]]] = {
 
 REMEHA_SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(  # 277
-        key="applianceCurrentError", name="current_error"
-    ),
-    SensorEntityDescription(  # 278
-        key="applianceErrorPriority", name="error_priority"
+        key="applianceCurrentError",
+        name="current_error",
     ),
     SensorEntityDescription(  # 384
         key="varApTOutside",

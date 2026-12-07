@@ -294,15 +294,6 @@
       }
     },
     "sensor": {
-      "season_mode": {
-        "name": "Jahreszeit",
-        "state": {
-          "winter": "Winter",
-          "winter_frost_protection": "Frostschutz",
-          "summer_neutral_band": "Übergangszeit",
-          "summer": "Sommer"
-        }
-      },
       "appliance_status": {
         "name": "Status",
         "state": {
@@ -388,11 +379,26 @@
           "safety_shutdown": "Sicherheitsabschaltung / Rücksetzwartezeit"
         }
       },
+      "current_error": {
+        "name": "Aktueller Fehlercode",
+        "state": {
+          "OK": "Kein Fehler"
+        }
+      },
       "dhw_tank_temperature_top": {
         "name": "TWW-Speichertemperatur (oberer Fühler)"
       },
       "dhw_tank_temperature_bottom": {
         "name": "TWW-Speichertemperatur (unterer Fühler)"
+      },
+      "season_mode": {
+        "name": "Jahreszeit",
+        "state": {
+          "winter": "Winter",
+          "winter_frost_protection": "Frostschutz",
+          "summer_neutral_band": "Übergangszeit",
+          "summer": "Sommer"
+        }
       }
     },
     "water_heater": {

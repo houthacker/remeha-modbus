@@ -141,6 +141,74 @@
     "struct_format": {}
   },
   "entity": {
+    "binary_sensor": {
+      "appliance_pump_on": {
+        "name": "Appliance pump"
+      },
+      "burner_unit_active": {
+        "name": "Burner unit"
+      },
+      "ch_active": {
+        "name": "Central heating"
+      },
+      "cooling_active": {
+        "name": "Cooling"
+      },
+      "cooling_allowed": {
+        "name": "Cooling allowed"
+      },
+      "dhw_active": {
+        "name": "DHW"
+      },
+      "dhw_circuits_released": {
+        "name": "DHW circuits"
+      },
+      "dhw_electrical_backup_on": {
+        "name": "DHW electrical backup"
+      },
+      "electrical_backup_on": {
+        "name": "Electrical backup 1"
+      },
+      "electrical_backup2_on": {
+        "name": "Electrical backup 2"
+      },
+      "flame_on": {
+        "name": "Flame"
+      },
+      "heat_pump": {
+        "name": "Heat pump"
+      },
+      "manual_heat_demand_active": {
+        "name": "Manual heat demand"
+      },
+      "mixed_circuits_released": {
+        "name": "Mixed circuits"
+      },
+      "power_down_reset_needed": {
+        "name": "Power down & reset needed"
+      },
+      "service_required": {
+        "name": "Service requirement indicator"
+      },
+      "three_way_valve": {
+        "name": "Three way valve (spring return)"
+      },
+      "three_way_valve_closed": {
+        "name": "Three way valve (3-wire) closed"
+      },
+      "three_way_valve_open": {
+        "name": "Three way valve (3-wire) open"
+      },
+      "unmixed_circuits_released": {
+        "name": "Unmixed circuits"
+      },
+      "valves_open_or_pump_running_safety": {
+        "name": "All valves open (safety mode)"
+      },
+      "water_pressure_low": {
+        "name": "Water pressure low"
+      }
+    },
     "climate": {
       "remeha_modbus": {
         "state_attributes": {
@@ -294,14 +362,14 @@
       }
     },
     "sensor": {
-      "season_mode": {
-        "name": "Season",
-        "state": {
-          "winter": "Winter",
-          "winter_frost_protection": "Frost protection",
-          "summer_neutral_band": "Transition season",
-          "summer": "Summer"
-        }
+      "actual_produced_power": {
+        "name": "Actual produced power"
+      },
+      "actual_relative_power": {
+        "name": "Actual relative power"
+      },
+      "actual_water_pressure": {
+        "name": "Actual water pressure"
       },
       "appliance_status": {
         "name": "Status",
@@ -388,11 +456,110 @@
           "safety_shutdown": "Safety shutdown / reset wait time"
         }
       },
+      "backup1_hours": {
+        "name": "Backup 1 runtime"
+      },
+      "backup1_starts": {
+        "name": "Backup 1 starts"
+      },
+      "backup2_hours": {
+        "name": "Backup 2 runtime"
+      },
+      "backup2_starts": {
+        "name": "Backup 2 starts"
+      },
+      "backup_energy_consumption": {
+        "name": "Backup energy consumption"
+      },
+      "backup_energy_delivery": {
+        "name": "Backup energy delivery"
+      },
+      "buffer_temperature_bottom": {
+        "name": "Buffer temperature (bottom)"
+      },
+      "buffer_temperature_top": {
+        "name": "Buffer temperature (top)"
+      },
+      "ch_energy_consumption": {
+        "name": "CH energy consumption"
+      },
+      "ch_energy_delivery": {
+        "name": "CH energy delivery"
+      },
+      "cooling_energy_consumption": {
+        "name": "Cooling energy consumption"
+      },
+      "cooling_energy_delivery": {
+        "name": "Cooling energy delivery"
+      },
+      "cop_calculated": {
+        "name": "CoP (calculated)"
+      },
+      "current_error": {
+        "name": "Current error",
+        "state": {
+          "OK": "No error"
+        }
+      },
+      "dhw_energy_consumption": {
+        "name": "DHW energy consumption"
+      },
+      "dhw_energy_delivery": {
+        "name": "DHW energy delivery"
+      },
       "dhw_tank_temperature_top": {
         "name": "DHW tank temperature (top sensor)"
       },
       "dhw_tank_temperature_bottom": {
         "name": "DHW tank temperature (bottom sensor)"
+      },
+      "flow_rate": {
+        "name": "Flow rate"
+      },
+      "flow_temperature": {
+        "name": "Flow temperature"
+      },
+      "generator_hours_total": {
+        "name": "Generator runtime (total)"
+      },
+      "generator_starts_total": {
+        "name": "Generator starts (total)"
+      },
+      "heat_pump_flow_temperature": {
+        "name": "Heat pump flow temperature"
+      },
+      "heat_pump_return_temperature": {
+        "name": "Heat pump return temperature"
+      },
+      "hybrid_internal_setpoint": {
+        "name": "Hybrid internal setpoint"
+      },
+      "outside_temperature": {
+        "name": "Outside temperature"
+      },
+      "power_on_hours": {
+        "name": "Appliance runtime"
+      },
+      "pump_speed": {
+        "name": "Pump speed"
+      },
+      "return_temperature": {
+        "name": "Return temperature"
+      },
+      "season_mode": {
+        "name": "Season",
+        "state": {
+          "winter": "Winter",
+          "winter_frost_protection": "Frost protection",
+          "summer_neutral_band": "Transition season",
+          "summer": "Summer"
+        }
+      },
+      "total_energy_consumption": {
+        "name": "Total energy consumption"
+      },
+      "total_energy_delivery": {
+        "name": "Total energy delivery"
       }
     },
     "water_heater": {
