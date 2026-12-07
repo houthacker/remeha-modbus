@@ -140,6 +140,74 @@
     "struct_format": {}
   },
   "entity": {
+    "binary_sensor": {
+      "appliance_pump_on": {
+        "name": "Toestelpomp"
+      },
+      "burner_unit_active": {
+        "name": "Branderunit"
+      },
+      "ch_active": {
+        "name": "Centrale verwarming"
+      },
+      "cooling_active": {
+        "name": "Koeling"
+      },
+      "cooling_allowed": {
+        "name": "Koeling toegestaan"
+      },
+      "dhw_active": {
+        "name": "SWW"
+      },
+      "dhw_circuits_released": {
+        "name": "SWW-circuits"
+      },
+      "dhw_electrical_backup_on": {
+        "name": "Elektrische back-up SWW"
+      },
+      "electrical_backup_on": {
+        "name": "Elektrische back-up 1"
+      },
+      "electrical_backup2_on": {
+        "name": "Elektrische back-up 2"
+      },
+      "flame_on": {
+        "name": "Vlam"
+      },
+      "heat_pump_on": {
+        "name": "Warmtepomp"
+      },
+      "manual_heat_demand_active": {
+        "name": "Handmatige warmtevraag"
+      },
+      "mixed_circuits_released": {
+        "name": "Gemengde circuits"
+      },
+      "power_down_reset_needed": {
+        "name": "Uitschakelen & resetten vereist"
+      },
+      "service_required": {
+        "name": "Servicemelding"
+      },
+      "three_way_valve": {
+        "name": "Driewegklep (veerretour)"
+      },
+      "three_way_valve_closed": {
+        "name": "Driewegklep (3-draads) gesloten"
+      },
+      "three_way_valve_open": {
+        "name": "Driewegklep (3-draads) open"
+      },
+      "unmixed_circuits_released": {
+        "name": "Ongemengde circuits"
+      },
+      "valves_open_or_pump_running_safety": {
+        "name": "Alle kleppen open (veiligheidsmodus)"
+      },
+      "water_pressure_low": {
+        "name": "Waterdruk laag"
+      }
+    },
     "climate": {
       "remeha_modbus": {
         "state_attributes": {
@@ -293,6 +361,15 @@
       }
     },
     "sensor": {
+      "actual_produced_power": {
+        "name": "Actueel geproduceerd vermogen"
+      },
+      "actual_relative_power": {
+        "name": "Actueel relatief vermogen"
+      },
+      "actual_water_pressure": {
+        "name": "Actuele waterdruk"
+      },
       "appliance_status": {
         "name": "Status",
         "state": {
@@ -378,17 +455,95 @@
           "safety_shutdown": "Veiligheidsuitschakeling / reset-wachttijd"
         }
       },
+      "backup1_hours": {
+        "name": "Bedrijfsuren back-up 1"
+      },
+      "backup1_starts": {
+        "name": "Starts back-up 1"
+      },
+      "backup2_hours": {
+        "name": "Bedrijfsuren back-up 2"
+      },
+      "backup2_starts": {
+        "name": "Starts back-up 2"
+      },
+      "backup_energy_consumption": {
+        "name": "Energieverbruik back-up"
+      },
+      "backup_energy_delivery": {
+        "name": "Energielevering back-up"
+      },
+      "buffer_temperature_bottom": {
+        "name": "Buffertanktemperatuur (bodemsensor)"
+      },
+      "buffer_temperature_top": {
+        "name": "Buffertanktemperatuur (topsensor)"
+      },
+      "ch_energy_consumption": {
+        "name": "Energieverbruik CV"
+      },
+      "ch_energy_delivery": {
+        "name": "Energielevering CV"
+      },
+      "cooling_energy_consumption": {
+        "name": "Energieverbruik koeling"
+      },
+      "cooling_energy_delivery": {
+        "name": "Energielevering koeling"
+      },
+      "cop_calculated": {
+        "name": "COP (berekend)"
+      },
       "current_error": {
         "name": "Foutcode apparaat",
         "state": {
           "OK": "Geen fout"
         }
       },
+      "dhw_energy_consumption": {
+        "name": "Energieverbruik SWW"
+      },
+      "dhw_energy_delivery": {
+        "name": "Energielevering SWW"
+      },
       "dhw_tank_temperature_top": {
         "name": "Tanktemperatuur SWW (topsensor)"
       },
       "dhw_tank_temperature_bottom": {
         "name": "Tanktemperatuur SWW (bodemsensor)"
+      },
+      "flow_rate": {
+        "name": "Waterdebiet"
+      },
+      "flow_temperature": {
+        "name": "Aanvoertemperatuur"
+      },
+      "generator_hours_total": {
+        "name": "Bedrijfsuren generator (totaal)"
+      },
+      "generator_starts_total": {
+        "name": "Starts generator (totaal)"
+      },
+      "heat_pump_flow_temperature": {
+        "name": "Aanvoertemperatuur warmtepomp"
+      },
+      "heat_pump_return_temperature": {
+        "name": "Retourtemperatuur warmtepomp"
+      },
+      "hybrid_internal_setpoint": {
+        "name": "Intern setpunt hybride"
+      },
+      "outside_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "power_on_hours": {
+        "name": "Bedrijfsuren toestel"
+      },
+      "pump_speed": {
+        "name": "Pomptoerental"
+      },
+      "return_temperature": {
+        "name": "Retourtemperatuur"
       },
       "season_mode": {
         "name": "Seizoen",
@@ -398,6 +553,12 @@
           "summer_neutral_band": "Overgangsseizoen",
           "summer": "Zomer"
         }
+      },
+      "total_energy_consumption": {
+        "name": "Totaal energieverbruik"
+      },
+      "total_energy_delivery": {
+        "name": "Totale energielevering"
       }
     },
     "water_heater": {

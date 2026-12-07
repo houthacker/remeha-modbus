@@ -175,7 +175,7 @@
       "flame_on": {
         "name": "Flame"
       },
-      "heat_pump": {
+      "heat_pump_on": {
         "name": "Heat pump"
       },
       "manual_heat_demand_active": {

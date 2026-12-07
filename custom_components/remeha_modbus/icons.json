@@ -23,7 +23,7 @@
       "electrical_backup_on": { "default": "mdi:electric-switch-closed" },
       "electrical_backup2_on": { "default": "mdi:electric-switch-closed" },
       "dhw_electrical_backup_on": { "default": "mdi:electric-switch-closed" },
-      "service_requireds": { "default": "mdi:help-box-multiple-outline" },
+      "service_required": { "default": "mdi:help-box-multiple-outline" },
       "power_down_reset_needed": { "default": "mdi:restart-alert" },
       "water_pressure_low": { "default": "mdi:water-alert-outline" },
       "appliance_pump_on": { "default": "mdi:pump" },
