@@ -496,10 +496,7 @@
         "name": "COP (berechnet)"
       },
       "current_error": {
-        "name": "Aktueller Fehlercode",
-        "state": {
-          "OK": "Kein Fehler"
-        }
+        "name": "Aktueller Fehlercode"
       },
       "dhw_energy_consumption": {
         "name": "Energieverbrauch TWW"

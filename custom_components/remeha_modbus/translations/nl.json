@@ -495,10 +495,7 @@
         "name": "COP (berekend)"
       },
       "current_error": {
-        "name": "Foutcode apparaat",
-        "state": {
-          "OK": "Geen fout"
-        }
+        "name": "Foutcode apparaat"
       },
       "dhw_energy_consumption": {
         "name": "Energieverbruik SWW"

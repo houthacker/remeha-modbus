@@ -496,10 +496,7 @@
         "name": "CoP (calculated)"
       },
       "current_error": {
-        "name": "Current error",
-        "state": {
-          "OK": "No error"
-        }
+        "name": "Current error"
       },
       "dhw_energy_consumption": {
         "name": "DHW energy consumption"
