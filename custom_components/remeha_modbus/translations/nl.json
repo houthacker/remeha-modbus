@@ -293,15 +293,6 @@
       }
     },
     "sensor": {
-      "season_mode": {
-        "name": "Seizoen",
-        "state": {
-          "winter": "Winter",
-          "winter_frost_protection": "Vorstbeveiliging",
-          "summer_neutral_band": "Overgangsseizoen",
-          "summer": "Zomer"
-        }
-      },
       "appliance_status": {
         "name": "Status",
         "state": {
@@ -387,11 +378,26 @@
           "safety_shutdown": "Veiligheidsuitschakeling / reset-wachttijd"
         }
       },
+      "current_error": {
+        "name": "Foutcode apparaat",
+        "state": {
+          "OK": "Geen fout"
+        }
+      },
       "dhw_tank_temperature_top": {
         "name": "Tanktemperatuur SWW (topsensor)"
       },
       "dhw_tank_temperature_bottom": {
         "name": "Tanktemperatuur SWW (bodemsensor)"
+      },
+      "season_mode": {
+        "name": "Seizoen",
+        "state": {
+          "winter": "Winter",
+          "winter_frost_protection": "Vorstbeveiliging",
+          "summer_neutral_band": "Overgangsseizoen",
+          "summer": "Zomer"
+        }
       }
     },
     "water_heater": {

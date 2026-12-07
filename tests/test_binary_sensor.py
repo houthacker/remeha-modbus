@@ -6,8 +6,9 @@ from aio_remeha_modbus.gtw08.main_control_monitoring import ApplianceDemandStatu
 from homeassistant.components.binary_sensor.const import DOMAIN as BinarySensorDomain
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from .conftest import setup_platform
+from .conftest import DOMAIN, setup_platform
 
 
 async def test_sensors(hass: HomeAssistant, remeha_api, mock_config_entry, remeha_modbus_unit):
@@ -24,13 +25,18 @@ async def test_sensors(hass: HomeAssistant, remeha_api, mock_config_entry, remeh
 
         assert len(hass.states.async_all(domain_filter=BinarySensorDomain)) == 22
 
+        registry = er.async_get(hass)
         statuses = [*list(ApplianceDemandStatus), *list(MonitoringStatus)]
 
         for status in statuses:
             assert isinstance(status.name, str)
-            state = hass.states.get(f"binary_sensor.remeha_modbus_test_hub_{status.name.lower()}")
+            entity_id = registry.async_get_entity_id(
+                BinarySensorDomain, DOMAIN, status.name.lower()
+            )
+            assert isinstance(entity_id, str)
+            state = hass.states.get(entity_id)
             assert state is not None
-            assert state.entity_id == f"binary_sensor.remeha_modbus_test_hub_{status.name.lower()}"
+            assert state.entity_id == entity_id
 
             # Sensor state must not be empty. See issue #107
             assert state.state in [STATE_ON, STATE_OFF]
