@@ -141,6 +141,74 @@
     "struct_format": {}
   },
   "entity": {
+    "binary_sensor": {
+      "appliance_pump_on": {
+        "name": "Gerätepumpe"
+      },
+      "burner_unit_active": {
+        "name": "Brennereinheit"
+      },
+      "ch_active": {
+        "name": "Heizung"
+      },
+      "cooling_active": {
+        "name": "Kühlung"
+      },
+      "cooling_allowed": {
+        "name": "Kühlung erlaubt"
+      },
+      "dhw_active": {
+        "name": "TWW"
+      },
+      "dhw_circuits_released": {
+        "name": "TWW-Kreise"
+      },
+      "dhw_electrical_backup_on": {
+        "name": "Elektrischer Zusatzerzeuger TWW"
+      },
+      "electrical_backup_on": {
+        "name": "Elektrischer Zusatzerzeuger 1"
+      },
+      "electrical_backup2_on": {
+        "name": "Elektrischer Zusatzerzeuger 2"
+      },
+      "flame_on": {
+        "name": "Flamme"
+      },
+      "heat_pump_on": {
+        "name": "Wärmepumpe"
+      },
+      "manual_heat_demand_active": {
+        "name": "Manuelle Wärmeanforderung"
+      },
+      "mixed_circuits_released": {
+        "name": "Gemischte Kreise"
+      },
+      "power_down_reset_needed": {
+        "name": "Ausschalten & Zurücksetzen erforderlich"
+      },
+      "service_required": {
+        "name": "Service erforderlich"
+      },
+      "three_way_valve": {
+        "name": "Dreiwegeventil (Federrückstellung)"
+      },
+      "three_way_valve_closed": {
+        "name": "Dreiwegeventil (3-Draht) geschlossen"
+      },
+      "three_way_valve_open": {
+        "name": "Dreiwegeventil (3-Draht) offen"
+      },
+      "unmixed_circuits_released": {
+        "name": "Ungemischte Kreise"
+      },
+      "valves_open_or_pump_running_safety": {
+        "name": "Alle Ventile offen (Sicherheitsmodus)"
+      },
+      "water_pressure_low": {
+        "name": "Wasserdruck niedrig"
+      }
+    },
     "climate": {
       "remeha_modbus": {
         "state_attributes": {
@@ -294,6 +362,15 @@
       }
     },
     "sensor": {
+      "actual_produced_power": {
+        "name": "Aktuell erzeugte Leistung"
+      },
+      "actual_relative_power": {
+        "name": "Aktuelle relative Leistung"
+      },
+      "actual_water_pressure": {
+        "name": "Aktueller Wasserdruck"
+      },
       "appliance_status": {
         "name": "Status",
         "state": {
@@ -379,17 +456,95 @@
           "safety_shutdown": "Sicherheitsabschaltung / Rücksetzwartezeit"
         }
       },
+      "backup1_hours": {
+        "name": "Betriebsstunden Zusatzerzeuger 1"
+      },
+      "backup1_starts": {
+        "name": "Einschaltvorgänge Zusatzerzeuger 1"
+      },
+      "backup2_hours": {
+        "name": "Betriebsstunden Zusatzerzeuger 2"
+      },
+      "backup2_starts": {
+        "name": "Einschaltvorgänge Zusatzerzeuger 2"
+      },
+      "backup_energy_consumption": {
+        "name": "Energieverbrauch Zusatzerzeuger"
+      },
+      "backup_energy_delivery": {
+        "name": "Energieabgabe Zusatzerzeuger"
+      },
+      "buffer_temperature_bottom": {
+        "name": "Pufferspeichertemperatur (unterer Fühler)"
+      },
+      "buffer_temperature_top": {
+        "name": "Pufferspeichertemperatur (oberer Fühler)"
+      },
+      "ch_energy_consumption": {
+        "name": "Energieverbrauch Heizung"
+      },
+      "ch_energy_delivery": {
+        "name": "Energieabgabe Heizung"
+      },
+      "cooling_energy_consumption": {
+        "name": "Energieverbrauch Kühlung"
+      },
+      "cooling_energy_delivery": {
+        "name": "Energieabgabe Kühlung"
+      },
+      "cop_calculated": {
+        "name": "COP (berechnet)"
+      },
       "current_error": {
         "name": "Aktueller Fehlercode",
         "state": {
           "OK": "Kein Fehler"
         }
       },
+      "dhw_energy_consumption": {
+        "name": "Energieverbrauch TWW"
+      },
+      "dhw_energy_delivery": {
+        "name": "Energieabgabe TWW"
+      },
       "dhw_tank_temperature_top": {
         "name": "TWW-Speichertemperatur (oberer Fühler)"
       },
       "dhw_tank_temperature_bottom": {
         "name": "TWW-Speichertemperatur (unterer Fühler)"
+      },
+      "flow_rate": {
+        "name": "Wasserdurchfluss"
+      },
+      "flow_temperature": {
+        "name": "Vorlauftemperatur"
+      },
+      "generator_hours_total": {
+        "name": "Betriebsstunden Erzeuger (gesamt)"
+      },
+      "generator_starts_total": {
+        "name": "Einschaltvorgänge Erzeuger (gesamt)"
+      },
+      "heat_pump_flow_temperature": {
+        "name": "Vorlauftemperatur Wärmepumpe"
+      },
+      "heat_pump_return_temperature": {
+        "name": "Rücklauftemperatur Wärmepumpe"
+      },
+      "hybrid_internal_setpoint": {
+        "name": "Interner Sollwert Hybrid"
+      },
+      "outside_temperature": {
+        "name": "Außentemperatur"
+      },
+      "power_on_hours": {
+        "name": "Betriebsstunden Gerät"
+      },
+      "pump_speed": {
+        "name": "Pumpendrehzahl"
+      },
+      "return_temperature": {
+        "name": "Rücklauftemperatur"
       },
       "season_mode": {
         "name": "Jahreszeit",
@@ -399,6 +554,12 @@
           "summer_neutral_band": "Übergangszeit",
           "summer": "Sommer"
         }
+      },
+      "total_energy_consumption": {
+        "name": "Gesamtenergieverbrauch"
+      },
+      "total_energy_delivery": {
+        "name": "Gesamte Energieabgabe"
       }
     },
     "water_heater": {
