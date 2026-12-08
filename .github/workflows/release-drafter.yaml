@@ -55,7 +55,7 @@ jobs:
           sed -i "s/\"version\": \".*/\"version\": \"${{ steps.version.outputs.py440_version }}\"/g" custom_components/remeha_modbus/manifest.json
 
       - name: Install uv and dependencies
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e
 
       - name: Synchronize uv.lock file
         run: uv sync
