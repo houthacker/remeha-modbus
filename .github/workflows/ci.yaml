@@ -16,6 +16,18 @@ permissions:
   artifact-metadata: write
 
 jobs:
+  prevent-unauthorized-changes:
+    if: ${{ github.event_name == 'pull_request_target' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Prevent modification of protected resources
+        uses: xalvarez/prevent-file-change-action@v3
+        with:
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          pattern: \.github\/.*
+          trustedAuthors: houthacker
   build:
     if: ${{ github.actor != vars.RELEASE_BOT_COMMITTER_NAME }}
     runs-on: ubuntu-latest
