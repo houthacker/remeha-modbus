@@ -1,0 +1,861 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "裝置已設定完成"
+    },
+    "error": {
+      "cannot_connect": "連線失敗",
+      "unknown": "非預期的錯誤"
+    },
+    "step": {
+      "modbus_serial": {
+        "data": {
+          "baudrate": "傳輸速率",
+          "bytesize": "位元組大小",
+          "method": "方式",
+          "parity": "同位檢查",
+          "port": "連接埠",
+          "stopbits": "停止位元"
+        },
+        "data_description": {
+          "baudrate": "序列連線的速度，速度越高效能越好。",
+          "bytesize": "每個位元組的資料大小（位元）。",
+          "method": "連線至 Modbus 的方式。",
+          "parity": "資料位元組的同位檢查。",
+          "port": "Modbus 裝置連接至 Home Assistant 的序列埠或 USB 裝置。",
+          "stopbits": "資料位元組的停止位元。"
+        }
+      },
+      "modbus_socket": {
+        "data": {
+          "host": "主機",
+          "port": "連接埠"
+        },
+        "data_description": {
+          "host": "Modbus 裝置的 IP 位址或主機名稱，例如 `192.168.1.1`",
+          "port": "通訊用的網路連接埠。"
+        }
+      },
+      "user": {
+        "data": {
+          "name": "名稱",
+          "slave": "Modbus 位址",
+          "type": "連線類型",
+          "auto_schedule": "生活熱水排程"
+        },
+        "data_description": {
+          "name": "Modbus 集線器的名稱，必須唯一。",
+          "slave": "GTW-08 的 Modbus 位址",
+          "type": "Modbus 連線類型。",
+          "auto_schedule": "設定生活熱水自動排程"
+        }
+      },
+      "reconfigure": {
+        "data": {
+          "slave": "Modbus 位址",
+          "type": "連線類型",
+          "auto_schedule": "生活熱水排程"
+        },
+        "data_description": {
+          "slave": "GTW-08 的 Modbus 位址",
+          "type": "Modbus 連線類型。",
+          "auto_schedule": "設定生活熱水自動排程"
+        }
+      },
+      "auto_scheduling": {
+        "title": "自動排程設定",
+        "description": "選取天氣實體，並提供太陽能系統設定。",
+        "data": {
+          "weather_entity_id": "天氣實體",
+          "selected_schedule": "選取排程"
+        },
+        "data_description": {
+          "weather_entity_id": "用來取得預報的天氣實體。",
+          "selected_schedule": "自動排程要使用的排程。"
+        },
+        "sections": {
+          "pv_options": {
+            "name": "太陽能系統設定",
+            "data": {
+              "weather_entity_id": "天氣實體",
+              "nominal_power_wp": "額定功率（Wp）",
+              "orientation": "方位",
+              "tilt": "傾斜角度（度）",
+              "annual_efficiency_decrease": "每年效率下降（%）",
+              "pv_installation_date": "安裝日期"
+            },
+            "data_description": {
+              "nominal_power_wp": "太陽能系統的總 Wp",
+              "orientation": "選取太陽能板面向的方向。若面板為東西向，請選取「EW」，總 Wp 將以 50/50 分配。",
+              "annual_efficiency_decrease": "輸入每年效率下降的百分比。若不清楚，請保持 `0`。",
+              "pv_installation_date": "（大約的）安裝日期，用來計算目前的系統效率。"
+            }
+          },
+          "dhw_boiler_options": {
+            "name": "生活熱水鍋爐設定",
+            "data": {
+              "dhw_boiler_volume": "生活熱水鍋爐容量",
+              "dhw_heat_loss_rate": "生活熱水鍋爐熱損失率",
+              "dhw_boiler_energy_label": "生活熱水鍋爐能源標籤"
+            },
+            "data_description": {
+              "dhw_boiler_volume": "生活熱水鍋爐容量（公升）",
+              "dhw_heat_loss_rate": "生活熱水鍋爐熱損失率（瓦）",
+              "dhw_boiler_energy_label": "生活熱水鍋爐能源標籤。當熱損失率為 `0` 時使用，否則忽略。"
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "schedule_id": {
+      "options": {
+        "schedule_1": "排程 1",
+        "schedule_2": "排程 2",
+        "schedule_3": "排程 3",
+        "schedule_4": "冷卻排程"
+      }
+    },
+    "weekday": {
+      "options": {
+        "mon": "星期一",
+        "tue": "星期二",
+        "wed": "星期三",
+        "thu": "星期四",
+        "fri": "星期五",
+        "sat": "星期六",
+        "sun": "星期日"
+      }
+    },
+    "modbus_type": {
+      "options": {
+        "tcp": "TCP",
+        "udp": "UDP",
+        "rtuovertcp": "RTU over TCP",
+        "serial": "序列"
+      }
+    },
+    "modbus_register": {},
+    "register_count": {},
+    "struct_format": {}
+  },
+  "entity": {
+    "binary_sensor": {
+      "appliance_pump_on": {
+        "name": "設備泵"
+      },
+      "burner_unit_active": {
+        "name": "燃燒器單元"
+      },
+      "ch_active": {
+        "name": "中央暖氣"
+      },
+      "cooling_active": {
+        "name": "冷卻"
+      },
+      "cooling_allowed": {
+        "name": "允許冷卻"
+      },
+      "dhw_active": {
+        "name": "生活熱水"
+      },
+      "dhw_circuits_released": {
+        "name": "生活熱水迴路"
+      },
+      "dhw_electrical_backup_on": {
+        "name": "生活熱水電熱備援"
+      },
+      "electrical_backup_on": {
+        "name": "電熱備援 1"
+      },
+      "electrical_backup2_on": {
+        "name": "電熱備援 2"
+      },
+      "flame_on": {
+        "name": "火焰"
+      },
+      "heat_pump_on": {
+        "name": "熱泵"
+      },
+      "manual_heat_demand_active": {
+        "name": "手動熱需求"
+      },
+      "mixed_circuits_released": {
+        "name": "混合迴路"
+      },
+      "power_down_reset_needed": {
+        "name": "需要斷電並重設"
+      },
+      "service_required": {
+        "name": "維修需求指示"
+      },
+      "three_way_valve": {
+        "name": "三通閥（彈簧復位）"
+      },
+      "three_way_valve_closed": {
+        "name": "三通閥（3 線式）已關閉"
+      },
+      "three_way_valve_open": {
+        "name": "三通閥（3 線式）已開啟"
+      },
+      "unmixed_circuits_released": {
+        "name": "非混合迴路"
+      },
+      "valves_open_or_pump_running_safety": {
+        "name": "所有閥門開啟（安全模式）"
+      },
+      "water_pressure_low": {
+        "name": "水壓過低"
+      }
+    },
+    "climate": {
+      "remeha_modbus": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "anti_frost": "防凍",
+              "comfort": "舒適",
+              "eco": "節能",
+              "manual": "手動",
+              "schedule_1": "排程 1",
+              "schedule_2": "排程 2",
+              "schedule_3": "排程 3",
+              "schedule_4": "冷卻排程"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "bivalent_temperature": {
+        "name": "雙效溫度"
+      },
+      "compressor_min_temperature": {
+        "name": "生活熱水壓縮機最低溫度"
+      },
+      "dhw_hysteresis": {
+        "name": "生活熱水遲滯"
+      },
+      "heating_curve_base_comfort": {
+        "name": "{zone} 加熱曲線基準（舒適）"
+      },
+      "heating_curve_base_reduced": {
+        "name": "{zone} 加熱曲線基準（降低）"
+      },
+      "heating_curve_slope": {
+        "name": "{zone} 加熱曲線斜率"
+      },
+      "max_dhw_production_time": {
+        "name": "生活熱水最長製熱時間"
+      },
+      "min_time_between_dhw_productions": {
+        "name": "兩次生活熱水製熱的最短間隔"
+      },
+      "neutral_band_summer_winter": {
+        "name": "夏/冬中性區間"
+      },
+      "starting_delay_ch_backup": {
+        "name": "中央暖氣備援延遲"
+      },
+      "summer_winter_threshold": {
+        "name": "夏/冬門檻"
+      }
+    },
+    "select": {
+      "appliance_silent_mode": {
+        "name": "設備靜音模式",
+        "state": {
+          "off": "關閉",
+          "level_1": "等級 1",
+          "level_2": "等級 2"
+        }
+      },
+      "blocking_input_1_logic": {
+        "name": "BL1 接點設定",
+        "state": {
+          "open": "開啟",
+          "closed": "關閉"
+        }
+      },
+      "blocking_input_1_configuration": {
+        "name": "BL1 功能",
+        "state": {
+          "not_used": "未使用",
+          "full_blocking": "完全封鎖",
+          "partial_blocking": "部分封鎖",
+          "user_reset_locking": "使用者重設鎖定",
+          "backup_relieved": "備援卸載",
+          "generator_relieved": "熱源機卸載",
+          "generator_and_backup_relieved": "熱源機與備援卸載",
+          "high_low_tariff": "高、低電價",
+          "pv_only": "僅太陽能熱泵",
+          "pv_and_backup": "太陽能熱泵與備援",
+          "smart_grid_ready": "智慧電網就緒",
+          "heat_cool": "加熱/冷卻",
+          "ch_blocking": "中央暖氣封鎖"
+        }
+      },
+      "blocking_input_2_logic": {
+        "name": "BL2 接點設定",
+        "state": {
+          "open": "開啟",
+          "closed": "關閉"
+        }
+      },
+      "blocking_input_2_configuration": {
+        "name": "BL2 功能",
+        "state": {
+          "not_used": "未使用",
+          "full_blocking": "完全封鎖",
+          "partial_blocking": "部分封鎖",
+          "user_reset_locking": "使用者重設鎖定",
+          "backup_relieved": "備援卸載",
+          "generator_relieved": "熱源機卸載",
+          "generator_and_backup_relieved": "熱源機與備援卸載",
+          "high_low_tariff": "高、低電價",
+          "pv_only": "僅太陽能熱泵",
+          "pv_and_backup": "太陽能熱泵與備援",
+          "smart_grid_ready": "智慧電網就緒",
+          "heat_cool": "加熱/冷卻",
+          "ch_blocking": "中央暖氣封鎖"
+        }
+      },
+      "digital_input_1_configuration": {
+        "name": "數位輸入 1",
+        "state": {
+          "off": "關閉",
+          "smart_grid": "智慧電網",
+          "release_compressor": "釋放壓縮機",
+          "release_backup": "釋放備援"
+        }
+      },
+      "digital_input_2_configuration": {
+        "name": "數位輸入 2",
+        "state": {
+          "off": "關閉",
+          "smart_grid": "智慧電網",
+          "release_compressor": "釋放壓縮機",
+          "release_backup": "釋放備援"
+        }
+      },
+      "digital_input_1_contact_logic": {
+        "name": "數位輸入 1 邏輯接點",
+        "state": {
+          "normally_open": "常開（接點閉合時輸入啟動）",
+          "normally_closed": "常閉（接點開啟時輸入啟動）"
+        }
+      },
+      "digital_input_2_contact_logic": {
+        "name": "數位輸入 2 邏輯接點",
+        "state": {
+          "normally_open": "常開（接點閉合時輸入啟動）",
+          "normally_closed": "常閉（接點開啟時輸入啟動）"
+        }
+      }
+    },
+    "switch": {
+      "enable_schedule_sync": {
+        "name": "排程同步"
+      },
+      "heatpump_managed_schedules": {
+        "name": "由熱泵管理時間排程的執行。"
+      }
+    },
+    "time": {
+      "silent_mode_start_time": {
+        "name": "靜音模式開始時間"
+      },
+      "silent_mode_end_time": {
+        "name": "靜音模式結束時間"
+      }
+    },
+    "sensor": {
+      "actual_produced_power": {
+        "name": "實際產出功率"
+      },
+      "actual_relative_power": {
+        "name": "實際相對功率"
+      },
+      "actual_water_pressure": {
+        "name": "實際水壓"
+      },
+      "appliance_status": {
+        "name": "狀態",
+        "state": {
+          "standby": "待機",
+          "heat_demand": "熱需求",
+          "generator_start": "熱源機啟動",
+          "generator_heating": "熱源機加熱",
+          "generator_dhw": "熱源機生活熱水",
+          "generator_stop": "熱源機停止",
+          "pump_post_run": "泵後續運轉",
+          "cooling": "冷卻",
+          "controlled_shutdown": "受控關機",
+          "start_prevention": "啟動防止",
+          "locking_mode": "鎖定模式",
+          "load_test_min": "負載測試（最小）",
+          "load_test_heating_max": "負載測試加熱（最大）",
+          "load_test_dhw_max": "負載測試生活熱水（最大）",
+          "manual_heat_demand": "手動熱需求",
+          "frost_protection": "防凍保護",
+          "venting": "排氣",
+          "control_unit_cooling": "控制單元冷卻",
+          "resetting": "重設中",
+          "automatic_filling": "自動補水",
+          "stopped": "已停止",
+          "calibration": "校正",
+          "factory_test": "出廠測試",
+          "hydraulic_balancing": "水力平衡",
+          "device_mode": "裝置模式",
+          "unknown": "未知"
+        }
+      },
+      "appliance_substatus": {
+        "name": "子狀態",
+        "state": {
+          "standby": "待機",
+          "anti_cyclus": "暫停時間 / 短循環保護",
+          "close_hydraulic_valve": "正在關閉水力閥",
+          "stop_pump": "正在停止泵",
+          "wait_start_release": "等待啟動釋放",
+          "generator_starting": "熱源機啟動中",
+          "internal_setpoint": "內部設定點",
+          "limited_internal_setpoint": "受限的內部設定點",
+          "power_controlled": "功率控制",
+          "pump_post_run": "泵後續運轉",
+          "start_pump": "正在啟動泵",
+          "start_pause_time": "暫停時間開始",
+          "compressor_unloaded": "壓縮機卸載",
+          "hp_tmax_backup_on": "熱泵 Tmax 備援開啟",
+          "outside_temp_limit_hp_off": "室外溫度限制，熱泵關閉",
+          "hp_stop_by_hybrid": "熱泵因混合模式停止",
+          "defrost_with_heat_pump": "以熱泵除霜",
+          "defrost_with_backup": "以備援熱源機除霜",
+          "defrost_hp_and_backup": "熱泵 + 備援除霜",
+          "hp_flow_above_tmax": "熱泵流量溫度高於 Tmax",
+          "hp_off_high_humidity": "熱泵因濕度過高關閉",
+          "hp_off_flow": "熱泵因流量關閉",
+          "generator_unloaded": "熱源機卸載",
+          "hp_unloaded_cooling": "熱泵卸載（冷卻）",
+          "hp_stop_outside_temp": "熱泵停止（室外溫度）",
+          "hp_off_flow_tmax": "熱泵關閉（流量 Tmax）",
+          "bl_backup_off": "封鎖：備援熱源機關閉",
+          "bl_heat_pump_off": "封鎖：熱泵關閉",
+          "bl_hp_and_backup_off": "封鎖：熱泵與備援關閉",
+          "low_tariff": "低電價",
+          "pv_with_heat_pump": "太陽能與熱泵",
+          "pv_hp_and_backup": "太陽能：熱泵與備援",
+          "smart_grid": "智慧電網",
+          "wait_water_pressure": "等待水壓",
+          "no_generator_available": "無可用熱源機",
+          "free_cooling_pump_off": "自由冷卻，泵關閉",
+          "free_cooling_pump_on": "自由冷卻，泵開啟",
+          "blocking_active": "封鎖啟動中",
+          "warming_up": "暖機中",
+          "curative_defrost": "矯正除霜",
+          "preventive_defrost": "預防除霜",
+          "init_completed": "初始化完成",
+          "init_csu": "初始化 CSU",
+          "init_identification": "初始化識別",
+          "init_blocking_parameters": "初始化封鎖參數",
+          "init_safety_unit": "初始化安全單元",
+          "init_blocking": "初始化封鎖",
+          "unknown": "未知",
+          "safety_shutdown": "安全關機 / 重設等待時間"
+        }
+      },
+      "backup1_hours": {
+        "name": "備援 1 運行時間"
+      },
+      "backup1_starts": {
+        "name": "備援 1 啟動次數"
+      },
+      "backup2_hours": {
+        "name": "備援 2 運行時間"
+      },
+      "backup2_starts": {
+        "name": "備援 2 啟動次數"
+      },
+      "backup_energy_consumption": {
+        "name": "備援耗能量"
+      },
+      "backup_energy_delivery": {
+        "name": "備援供能量"
+      },
+      "buffer_temperature_bottom": {
+        "name": "緩衝槽溫度（底部）"
+      },
+      "buffer_temperature_top": {
+        "name": "緩衝槽溫度（頂部）"
+      },
+      "ch_energy_consumption": {
+        "name": "中央暖氣耗能量"
+      },
+      "ch_energy_delivery": {
+        "name": "中央暖氣供能量"
+      },
+      "cooling_energy_consumption": {
+        "name": "冷卻耗能量"
+      },
+      "cooling_energy_delivery": {
+        "name": "冷卻供能量"
+      },
+      "cop_calculated": {
+        "name": "CoP（計算值）"
+      },
+      "current_error": {
+        "name": "目前錯誤"
+      },
+      "dhw_energy_consumption": {
+        "name": "生活熱水耗能量"
+      },
+      "dhw_energy_delivery": {
+        "name": "生活熱水供能量"
+      },
+      "dhw_tank_temperature_top": {
+        "name": "生活熱水槽溫度（頂部感測器）"
+      },
+      "dhw_tank_temperature_bottom": {
+        "name": "生活熱水槽溫度（底部感測器）"
+      },
+      "flow_rate": {
+        "name": "流量"
+      },
+      "flow_temperature": {
+        "name": "出水溫度"
+      },
+      "generator_hours_total": {
+        "name": "熱源機運行時間（總計）"
+      },
+      "generator_starts_total": {
+        "name": "熱源機啟動次數（總計）"
+      },
+      "heat_pump_flow_temperature": {
+        "name": "熱泵出水溫度"
+      },
+      "heat_pump_return_temperature": {
+        "name": "熱泵回水溫度"
+      },
+      "hybrid_internal_setpoint": {
+        "name": "混合模式內部設定點"
+      },
+      "outside_temperature": {
+        "name": "室外溫度"
+      },
+      "power_on_hours": {
+        "name": "設備運行時間"
+      },
+      "pump_speed": {
+        "name": "泵轉速"
+      },
+      "return_temperature": {
+        "name": "回水溫度"
+      },
+      "season_mode": {
+        "name": "季節",
+        "state": {
+          "winter": "冬季",
+          "winter_frost_protection": "防凍保護",
+          "summer_neutral_band": "過渡季節",
+          "summer": "夏季"
+        }
+      },
+      "total_energy_consumption": {
+        "name": "總耗能量"
+      },
+      "total_energy_delivery": {
+        "name": "總供能量"
+      }
+    },
+    "water_heater": {
+      "heat_pump_boiler": {
+        "state_attributes": {
+          "activity": {
+            "state": {
+              "anti_frost": "防凍保護",
+              "reduced": "節能",
+              "comfort": "舒適",
+              "legionnel": "抗退伍軍人菌"
+            }
+          },
+          "operation_mode": {
+            "state": {
+              "schedule_1": "排程 1",
+              "schedule_2": "排程 2",
+              "schedule_3": "排程 3"
+            }
+          }
+        }
+      },
+      "water_heater_electric": {
+        "state_attributes": {
+          "activity": {
+            "state": {
+              "anti_frost": "防凍保護",
+              "reduced": "節能",
+              "comfort": "舒適",
+              "legionnel": "抗退伍軍人菌"
+            }
+          },
+          "operation_mode": {
+            "state": {
+              "schedule_1": "排程 1"
+            }
+          }
+        }
+      },
+      "water_heater_gas": {
+        "state_attributes": {
+          "activity": {
+            "state": {
+              "anti_frost": "防凍保護",
+              "reduced": "節能",
+              "comfort": "舒適",
+              "legionnel": "抗退伍軍人菌"
+            }
+          },
+          "operation_mode": {
+            "state": {
+              "schedule_1": "排程 1",
+              "schedule_2": "排程 2",
+              "schedule_3": "排程 3"
+            }
+          }
+        }
+      },
+      "water_heater_oil": {
+        "state_attributes": {
+          "activity": {
+            "state": {
+              "anti_frost": "防凍保護",
+              "reduced": "節能",
+              "comfort": "舒適",
+              "legionnel": "抗退伍軍人菌"
+            }
+          },
+          "operation_mode": {
+            "state": {
+              "schedule_1": "排程 1",
+              "schedule_2": "排程 2",
+              "schedule_3": "排程 3"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "bootstrap_blenders": {
+      "name": "初始化混合器連結",
+      "description": "初始化與其他整合的連結。重複呼叫不會有額外效果。"
+    },
+    "create_default_zone_schema": {
+      "name": "建立預設區域排程",
+      "description": "為指定的排程與星期建立預設區域排程。",
+      "fields": {
+        "schedule_id": {
+          "name": "選取要使用的排程"
+        },
+        "weekday": {
+          "name": "選取要套用排程的星期"
+        }
+      }
+    },
+    "dhw_auto_schedule": {
+      "name": "生活熱水自動排程",
+      "description": "根據天氣預報與鍋爐/太陽能設定，建立隔天的生活熱水排程。需要能在每小時預報中提供太陽輻照度（GHI）的天氣整合。"
+    },
+    "force_system_rediscovery": {
+      "name": "強制重新探索系統",
+      "description": "強制 Remeha 設備重新探索裝置與區域中繼資料。執行此服務後需要重新啟動 Home Assistant。"
+    },
+    "read_registers": {
+      "name": "讀取 Modbus 暫存器",
+      "description": "從 GTW-08 讀取一列連續的 Modbus 暫存器。讀取不支援的暫存器會造成錯誤。",
+      "fields": {
+        "start_register": {
+          "name": "起始暫存器",
+          "description": "要讀取的第一個暫存器"
+        },
+        "register_count": {
+          "name": "暫存器數量",
+          "description": "要讀取的暫存器數量"
+        },
+        "struct_format": {
+          "name": "Struct 格式",
+          "description": "Struct 格式，遵循 [python3 struct 格式]({python_struct_format_docs_url})。"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auto_schedule_unsupported_temperature_unit": {
+      "message": "實體 {entity_id} 使用不支援的溫度單位 {unit_of_temperature}。"
+    },
+    "auto_schedule_no_dhw_climate": {
+      "message": "無法自動排程：Remeha Modbus 整合中不存在生活熱水實體。"
+    },
+    "auto_schedule_no_forecasts": {
+      "message": "無法自動排程：沒有可用的天氣預報。"
+    },
+    "auto_schedule_forecast_not_enough_hours": {
+      "message": "無法自動排程：最新可用的預報時間為 {max_forecast_time}，但要排程隔天，至少需要到 {min_required_end_time}。請等到該時間後再試一次。"
+    },
+    "auto_schedule_no_solar_irradiance": {
+      "message": "無法自動排程：`solar_irradiance` 是每小時天氣預報的必要欄位。請使用支援此欄位的天氣整合。"
+    },
+    "auto_schedule_modbus_error": {
+      "message": "無法自動排程：發生 Modbus 錯誤，詳情請參閱記錄檔。請稍後再試一次。"
+    },
+    "auto_schedule_value_error": {
+      "message": "無法自動排程：反序列化 Modbus 回應時發生錯誤，詳情請參閱記錄檔。"
+    },
+    "bootstrap_blenders_error": {
+      "message": "設定與其他整合的連結時發生錯誤。"
+    },
+    "climate_invalid_operation_ctx": {
+      "message": "要求的操作 {operation} 在預設模式 {preset_mode} 下無效。"
+    },
+    "climate_invalid_operation_ctx_hvac": {
+      "message": "區域 {zone_name} 不支援將 HVAC 模式設定為 {hvac_mode}。"
+    },
+    "climate_unsupported_preset_mode": {
+      "message": "不支援要求的預設模式 {preset_mode}。"
+    },
+    "config_entry_error_connection_type": {
+      "message": "{connection_type} 不是有效的連線類型。請使用其中之一：[{connection_types}]"
+    },
+    "config_entry_key_error": {
+      "message": "設定無效：鍵 {key} 無效或遺失。"
+    },
+    "incorrect_entity_platform": {
+      "message": "實體 {entity_id} 不屬於預期的平台 {expected_platform} 和/或整合 {expected_component}。"
+    },
+    "mainboard_not_found": {
+      "message": "找不到主機板。請從修復儀表板重設 Modbus 探索表以解決此問題。"
+    },
+    "missing_external_component": {
+      "message": "缺少外部元件 {component}。請安裝後再試一次；安裝說明位於 {url}。"
+    },
+    "parse_error_entity_not_found": {
+      "message": "無法將 ZoneSchedule 解析為排程器排程：找不到必要的恆溫實體。"
+    },
+    "parse_error_multiple_weekdays": {
+      "message": "無法將狀態 {schedule_entity_id} 解析為 ZoneSchedule：排程包含多個星期，但需要剛好一個。"
+    },
+    "parse_error_scheduler_state_action": {
+      "message": "無法將狀態 {schedule_entity_id} 解析為 ZoneSchedule：缺少設定預設模式的必要服務呼叫。"
+    },
+    "parse_error_time_slot": {
+      "message": "無法將狀態 {schedule_entity_id} 解析為 ZoneSchedule：時段字串 {time_slot} 必須剛好有兩個部分，但得到 {part_count} 個。"
+    },
+    "read_registers_illegal_data_address": {
+      "message": "要求的暫存器中至少有一個未由設備提供。請減少暫存器數量，或調整暫存器本身。"
+    },
+    "read_registers_illegal_data_value": {
+      "message": "其中一個參數包含非法值。"
+    },
+    "read_registers_modbus_error": {
+      "message": "讀取暫存器時發生 Modbus 錯誤。"
+    },
+    "read_registers_illegal_struct_format": {
+      "message": "無法解析結果：非法的 struct 格式 {struct_format}。"
+    },
+    "read_registers_unknown_error": {
+      "message": "讀取 Modbus 暫存器時發生未知錯誤。詳情請參閱記錄檔。"
+    },
+    "schedule_update_non_equal_climates": {
+      "message": "無法判斷區域排程更新：恆溫區域已新增或移除。"
+    },
+    "scenario_execution_error_missing_required_state": {
+      "message": "無法執行情境 {scenario}：缺少 {component} 整合的必要實體狀態。"
+    },
+    "scenario_execution_error_missing_climate": {
+      "message": "無法執行情境 {scenario}：與 scheduler.schedule {scheduler_entity} 連結的恆溫實體遺失。"
+    },
+    "service_error_missing_state": {
+      "message": "無法處理新加入的實體 {entity_id}：新狀態無法使用。"
+    },
+    "update_failed_discovery_table_corrupted": {
+      "message": "Modbus 探索表已損毀。請前往修復儀表板修正。"
+    },
+    "update_failed_invalid_zone_schedule_unknown_address": {
+      "message": "更新失敗：選取的區域排程之一解碼失敗。請前往修復儀表板修正。"
+    },
+    "update_failed_invalid_zone_schedule": {
+      "message": "更新失敗：包含 Modbus 位址 {address} 的區域排程解碼失敗。請前往修復儀表板修正。"
+    },
+    "update_failed_modbus_exception": {
+      "message": "因 Modbus 例外更新失敗：{modbus_message}"
+    },
+    "value_not_an_int": {
+      "message": "傳入的值 {value} 不是整數。請移除小數後再試一次。"
+    }
+  },
+  "issues": {
+    "deprecated_climate_entity": {
+      "title": "偵測到已棄用的生活熱水實體",
+      "description": "生活熱水恆溫實體 `{entity_id}` 正被 `{replacement_entity_id}` 取代。\n請以替代實體更新您的儀表板、範本、自動化與指令碼，停用已棄用的生活熱水恆溫實體，並重新啟動 Home Assistant。"
+    },
+    "deprecated_climate_entity_used": {
+      "title": "偵測到已棄用的生活熱水實體",
+      "description": "生活熱水恆溫實體 `{entity_id}` 正被 `{replacement_entity_id}` 取代。\n它正被使用於：{references}。\n儀表板與範本必須手動檢查。\n\n請以替代實體更新您的儀表板、範本、自動化與指令碼，停用已棄用的生活熱水恆溫實體，並重新啟動 Home Assistant。"
+    },
+    "discovery_table_corrupted": {
+      "title": "Modbus 探索表已損毀",
+      "fix_flow": {
+        "step": {
+          "confirm_force_rediscovery": {
+            "title": "強制 Modbus 探索",
+            "description": "GTW-08 探索表似乎已損毀。您可以強制重新探索並重新啟動 Home Assistant 來修正。這不會影響 Remeha 設備的設定。"
+          }
+        }
+      }
+    },
+    "heatpump_managed_schedules_turned_off": {
+      "title": "時間排程未由設備管理",
+      "fix_flow": {
+        "step": {
+          "confirm_undo": {
+            "title": "讓設備管理時間排程",
+            "description": "您關閉了一個開關，導致 Home Assistant 直接管理時間排程，而不是讓 Remeha 設備管理。按一下送出以還原，或重新啟動 Home Assistant 以忽略此問題。"
+          }
+        }
+      }
+    },
+    "invalid_zone_schedule_unknown_address": {
+      "title": "無效的區域排程",
+      "fix_flow": {
+        "step": {
+          "confirm_overwrite": {
+            "title": "覆寫錯誤的排程",
+            "description": "> [!WARNING]\n> 有一個區域排程解析失敗。要修正此問題，請以僅使用防凍/節能預設（視區域類型而定）的預設排程覆寫所有區域排程。\n\n> 如果您懷疑這是錯誤而非區域架構有誤，請在此[回報問題]({issue_tracker_url})。"
+          }
+        }
+      }
+    },
+    "invalid_zone_schedule": {
+      "title": "無效的區域排程",
+      "fix_flow": {
+        "step": {
+          "confirm_overwrite": {
+            "title": "覆寫錯誤的排程",
+            "description": "> [!WARNING]\n> Modbus 位址 {address} 的區域排程解析失敗。要修正此問題，請以僅使用防凍/節能預設（視區域類型而定）的預設排程覆寫所有區域排程。\n\n> 如果您懷疑這是錯誤而非區域架構有誤，請在此[回報問題]({issue_tracker_url})。"
+          }
+        }
+      }
+    },
+    "restart_required_force_system_rediscovery": {
+      "title": "需要重新啟動",
+      "fix_flow": {
+        "step": {
+          "confirm_restart": {
+            "title": "需要重新啟動",
+            "description": "您的 Remeha 設備已發出系統重新探索，需要重新啟動 Home Assistant。按一下送出立即重新啟動。"
+          }
+        }
+      }
+    }
+  }
+}
