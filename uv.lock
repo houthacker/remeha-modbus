@@ -20,16 +20,16 @@ wheels = [
 
 [[package]]
 name = "aio-remeha-modbus"
-version = "4.16.0"
+version = "5.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "modbus-connection" },
     { name = "pydantic" },
     { name = "python-dateutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e0/62/8d0faea2b313a82517f4116bc3a8edef47f6b11291b82c78f1132a85741b/aio_remeha_modbus-4.16.0.tar.gz", hash = "sha256:80956c2fe0c4c084fb3a50e10e2fbda7b65bb918a01f678cedc0d55bf9a4ec35", size = 83368, upload-time = "2026-12-02T12:05:11.001Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/3f/3b3032bc830767f0d1dc11791869639868e36844f444b0181e1173e4d2f2/aio_remeha_modbus-5.0.0.tar.gz", hash = "sha256:698ee299df9f96cf4e73bbe058d5273733e17ca77640f9eb816254e873e83883", size = 85044, upload-time = "2026-12-28T16:44:00.779Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/db/c12e7e12a8807d6fb4d5f5e417d979fc6db5434798611b33f5febc3f722c/aio_remeha_modbus-4.16.0-py3-none-any.whl", hash = "sha256:c7bc607188ddc5e559784f11b972d51189ff2923b48fd387f27a40dc414d0608", size = 92912, upload-time = "2026-12-02T12:05:09.968Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/c7/f443d33ebdcebc68136ffb446c427c271bf0d5794d2751afa2091e4a1837/aio_remeha_modbus-5.0.0-py3-none-any.whl", hash = "sha256:74d52dc46207da47d91de4bc4d73ad549163fccc7c9303f9c74a406d29ad8fc1", size = 94645, upload-time = "2026-12-28T16:43:59.878Z" },
 ]
 
 [[package]]
@@ -2814,7 +2814,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aio-remeha-modbus", specifier = "==4.16.0" },
+    { name = "aio-remeha-modbus", specifier = "==5.0.0" },
     { name = "serialx" },
 ]
 
