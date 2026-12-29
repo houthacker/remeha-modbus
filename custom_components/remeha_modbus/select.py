@@ -15,6 +15,11 @@ from aio_remeha_modbus.gtw08.appliance import (
     DigitalInputConfiguration,
     SilentMode,
 )
+from aio_remeha_modbus.gtw08.main_control_monitoring import (
+    ModbusMapping,
+    RemoteControlType,
+    RemoteHeatDemandType,
+)
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard, DeviceBoardType
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
@@ -85,6 +90,33 @@ async def async_setup_entry(
             options=BlockingInputSetting,
             get_current_option_func=lambda a: a.appliance.blocking_input_2_setting,
             set_current_option_func=api.appliance.async_set_blocking_input_2_setting,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name="rc_modbus_mapping",
+            options=ModbusMapping,
+            get_current_option_func=lambda a: a.main_control_monitoring.rc_modbus_mapping,
+            set_current_option_func=api.main_control_monitoring.async_set_rc_modbus_mapping,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name="rc_remote_control_type",
+            options=RemoteControlType,
+            get_current_option_func=lambda a: a.main_control_monitoring.rc_remote_control_type,
+            set_current_option_func=api.main_control_monitoring.async_set_rc_remote_control_type,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name="rc_heat_demand",
+            options=RemoteHeatDemandType,
+            get_current_option_func=lambda a: a.main_control_monitoring.rc_heat_demand,
+            set_current_option_func=api.main_control_monitoring.async_set_rc_heat_demand,
         ),
     ]
 
@@ -184,9 +216,17 @@ class RemehaSelectEntity[E: Enum](CoordinatorEntity[RemehaUpdateCoordinator], Se
             )
 
         value = self._enum_type[option.upper()]
-        await self._setter(value)
 
-        self.async_write_ha_state()
+        try:
+            await self._setter(value)
+
+            self.async_write_ha_state()
+        except ValueError as ex:
+            raise RemehaModbusError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_select_option",
+                translation_placeholders={"option": option},
+            ) from ex
 
     @cached_property
     def device_info(self) -> DeviceInfo | None:
