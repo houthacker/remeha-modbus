@@ -352,6 +352,32 @@
           "normally_open": "Schließer (Eingang aktiv bei geschlossenem Kontakt)",
           "normally_closed": "Öffner (Eingang aktiv bei geöffnetem Kontakt)"
         }
+      },
+      "rc_modbus_mapping": {
+        "name": "Modbus-Mapping",
+        "state": {
+          "default": "Standard",
+          "siemens_compatibility": "Siemenskompatibel"
+        }
+      },
+      "rc_remote_control_type": {
+        "name": "Ansteuerung externe Regelung",
+        "state": {
+          "remote_management_both": "Leistung und Temperatur",
+          "remote_management_power": "Nur Leistung",
+          "remote_management_temperature": "Nur Temperatur",
+          "monitoring_only": "Nur Monitoring"
+        }
+      },
+      "rc_heat_demand": {
+        "name": "Betriebsmodus externe Regelung",
+        "state": {
+          "none": "Aus / Standby",
+          "cooling_siemens": "Kühlen (kompatibel)",
+          "heating_siemens": "Heizen (kompatibel)",
+          "heating": "Heizen",
+          "cooling": "Kühlen"
+        }
       }
     },
     "switch": {
@@ -734,6 +760,9 @@
     },
     "incorrect_entity_platform": {
       "message": "Entität {entity_id} gehört nicht zur erwarteten Plattform {expected_platform} und/oder zur Integration {expected_component}."
+    },
+    "invalid_select_option": {
+      "message": "Die ausgewählte Option {option} ist für diese Entität nicht gültig."
     },
     "mainboard_not_found": {
       "message": "Keine Hauptleiterplatte gefunden. Setze die Modbus-Discovery-Tabelle über das Reparaturen-Dashboard zurück, um dies zu beheben."

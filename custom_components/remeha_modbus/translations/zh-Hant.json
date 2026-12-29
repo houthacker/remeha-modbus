@@ -352,6 +352,32 @@
           "normally_open": "常開（接點閉合時輸入啟動）",
           "normally_closed": "常閉（接點開啟時輸入啟動）"
         }
+      },
+      "rc_modbus_mapping": {
+        "name": "Modbus 映射",
+        "state": {
+          "default": "預設值",
+          "siemens_compatibility": "Siemens 相容"
+        }
+      },
+      "rc_remote_control_type": {
+        "name": "外部遠端控制",
+        "state": {
+          "remote_management_both": "功率與溫度",
+          "remote_management_power": "僅功率",
+          "remote_management_temperature": "僅溫度",
+          "monitoring_only": "僅監控"
+        }
+      },
+      "rc_heat_demand": {
+        "name": "外部遠端控制模式",
+        "state": {
+          "none": "關閉 / 待機",
+          "cooling_siemens": "冷卻（相容）",
+          "heating_siemens": "加熱（相容）",
+          "heating": "加熱",
+          "cooling": "冷卻"
+        }
       }
     },
     "switch": {
@@ -734,6 +760,9 @@
     },
     "incorrect_entity_platform": {
       "message": "實體 {entity_id} 不屬於預期的平台 {expected_platform} 和/或整合 {expected_component}。"
+    },
+    "invalid_select_option": {
+      "message": "選取的選項 {option} 不適用於此實體。"
     },
     "mainboard_not_found": {
       "message": "找不到主機板。請從修復儀表板重設 Modbus 探索表以解決此問題。"

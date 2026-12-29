@@ -760,6 +760,9 @@
     "incorrect_entity_platform": {
       "message": "Entity {entity_id} hoort niet bij platform {expected_platform} en/of integratie {expected_component}."
     },
+    "invalid_select_option": {
+      "message": "Geselecteerde optie {option} is niet geldig voor deze entity."
+    },
     "mainboard_not_found": {
       "message": "Geen hoofdprint gevonden. Reset de modbus discovery tabel vanuit het repairs dashboard om dit op te lossen."
     },
