@@ -540,6 +540,9 @@
       "hybrid_internal_setpoint": {
         "name": "混合模式內部設定點"
       },
+      "internal_setpoint": {
+        "name": "內部設定點"
+      },
       "outside_temperature": {
         "name": "室外溫度"
       },

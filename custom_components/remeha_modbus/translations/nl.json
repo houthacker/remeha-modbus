@@ -539,6 +539,9 @@
       "hybrid_internal_setpoint": {
         "name": "Intern setpunt hybride"
       },
+      "internal_setpoint": {
+        "name": "Intern setpunt"
+      },
       "outside_temperature": {
         "name": "Buitentemperatuur"
       },

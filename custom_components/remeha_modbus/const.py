@@ -305,6 +305,13 @@ REMEHA_SENSORS: tuple[SensorEntityDescription, ...] = (
         native_unit_of_measurement="°C",
         state_class=SensorStateClass.MEASUREMENT,
     ),
+    SensorEntityDescription(  # 405
+        key="varApInternalSetpoint",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        name="internal_setpoint",
+        native_unit_of_measurement="°C",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
     SensorEntityDescription(  # 409
         key="varApWaterPressure",
         device_class=SensorDeviceClass.PRESSURE,

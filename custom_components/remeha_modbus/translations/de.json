@@ -540,6 +540,9 @@
       "hybrid_internal_setpoint": {
         "name": "Interner Sollwert Hybrid"
       },
+      "internal_setpoint": {
+        "name": "Interner Sollwert"
+      },
       "outside_temperature": {
         "name": "Außentemperatur"
       },
