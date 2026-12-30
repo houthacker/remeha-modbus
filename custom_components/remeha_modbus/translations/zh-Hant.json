@@ -231,6 +231,9 @@
       "bivalent_temperature": {
         "name": "雙效溫度"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "最大冷卻需求出水溫度（強制）"
+      },
       "compressor_min_temperature": {
         "name": "生活熱水壓縮機最低溫度"
       },
@@ -246,6 +249,9 @@
       "heating_curve_slope": {
         "name": "{zone} 加熱曲線斜率"
       },
+      "heating_flow_setpoint_override": {
+        "name": "最大加熱需求出水溫度（強制）"
+      },
       "max_dhw_production_time": {
         "name": "生活熱水最長製熱時間"
       },
@@ -254,6 +260,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "夏/冬中性區間"
+      },
+      "power_setpoint_override": {
+        "name": "相對加熱需求功率（強制）"
       },
       "starting_delay_ch_backup": {
         "name": "中央暖氣備援延遲"
@@ -823,6 +832,9 @@
     },
     "value_not_an_int": {
       "message": "傳入的值 {value} 不是整數。請移除小數後再試一次。"
+    },
+    "value_not_an_int_percentage": {
+      "message": "傳入的值 {value} 不是整數百分比。請移除小數後再試一次。"
     }
   },
   "issues": {

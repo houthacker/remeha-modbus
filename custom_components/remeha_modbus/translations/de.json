@@ -231,6 +231,9 @@
       "bivalent_temperature": {
         "name": "Bivalenztemperatur"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "Maximale Vorlauftemperatur Kühlung (erzwungen)"
+      },
       "compressor_min_temperature": {
         "name": "TWW-Mindesttemperatur Verdichter"
       },
@@ -246,6 +249,9 @@
       "heating_curve_slope": {
         "name": "{zone} Heizkurve Steilheit"
       },
+      "heating_flow_setpoint_override": {
+        "name": "Maximale Vorlauftemperatur Heizung (erzwungen)"
+      },
       "max_dhw_production_time": {
         "name": "Maximale Dauer der TWW-Bereitung"
       },
@@ -254,6 +260,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "Neutralzone Sommer/Winter"
+      },
+      "power_setpoint_override": {
+        "name": "Relative Heizlast (erzwungen)"
       },
       "starting_delay_ch_backup": {
         "name": "Verzögerung Zusatzerzeuger Heizung"
@@ -823,6 +832,9 @@
     },
     "value_not_an_int": {
       "message": "Der übergebene Wert {value} ist keine ganze Zahl. Entferne die Nachkommastellen und versuche es erneut."
+    },
+    "value_not_an_int_percentage": {
+      "message": "Der übergebene Wert {value} ist kein ganzzahliger Prozentwert. Entferne die Nachkommastellen und versuche es erneut."
     }
   },
   "issues": {
