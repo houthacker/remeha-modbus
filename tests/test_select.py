@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard, DeviceBoardType
 from homeassistant.components.select.const import DOMAIN as SelectDomain
-from homeassistant.const import STATE_UNKNOWN
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -342,6 +342,56 @@ async def test_remote_control_select_option(
         state = hass.states.get(entity_id)
         assert state is not None
         assert state.state == option
+
+
+@pytest.mark.parametrize("remeha_modbus_unit", ["azorra_ace_store.json"], indirect=True)
+async def test_rc_heat_demand_availability_follows_remote_control_type(
+    hass: HomeAssistant, remeha_api, mock_config_entry, remeha_modbus_unit
+):
+    """Test that rc_heat_demand is unavailable while the remote control type is monitoring_only."""
+
+    with patch(
+        "aio_remeha_modbus.gtw08.GTW08",
+        new=lambda *args, **kwargs: remeha_api,
+    ):
+        await setup_platform(
+            hass=hass, config_entry=mock_config_entry, remeha_modbus_unit=remeha_modbus_unit
+        )
+        await hass.async_block_till_done()
+
+        heat_demand_id = _entity_id(hass, REMOTE_CONTROL_SELECTS[2])
+        control_type_id = _entity_id(hass, REMOTE_CONTROL_SELECTS[1])
+
+        # The fixture reads as remote_management_both, so rc_heat_demand is available.
+        state = hass.states.get(heat_demand_id)
+        assert state is not None
+        assert state.state == "none"
+
+        await hass.services.async_call(
+            domain=SelectDomain,
+            service="select_option",
+            service_data={"entity_id": control_type_id, "option": "monitoring_only"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+        # Switching to monitoring_only makes rc_heat_demand unavailable.
+        state = hass.states.get(heat_demand_id)
+        assert state is not None
+        assert state.state == STATE_UNAVAILABLE
+
+        await hass.services.async_call(
+            domain=SelectDomain,
+            service="select_option",
+            service_data={"entity_id": control_type_id, "option": "remote_management_both"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+        # Switching back makes it available again.
+        state = hass.states.get(heat_demand_id)
+        assert state is not None
+        assert state.state == "none"
 
 
 @pytest.mark.parametrize("remeha_modbus_unit", ["azorra_ace_store.json"], indirect=True)
