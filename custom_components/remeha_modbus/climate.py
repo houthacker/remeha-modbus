@@ -646,7 +646,6 @@ class RemehaChEntity(RemehaClimateEntity):
         target_temperature: float = float(kwargs[ATTR_TEMPERATURE])
         await zone.async_set_current_setpoint(target_temperature)
 
-        # TODO Update HA state until next poll
         self.async_write_ha_state()
 
     async def async_turn_off(self):
@@ -658,5 +657,4 @@ class RemehaChEntity(RemehaClimateEntity):
         else:
             _LOGGER.debug("Turning off climate %s that is already off; ignoring.", self.name)
 
-        # TODO Update HA state until next poll
         self.async_write_ha_state()
