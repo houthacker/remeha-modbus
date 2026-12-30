@@ -25,7 +25,6 @@ from homeassistant.components.select import SelectEntity
 from homeassistant.components.select.const import DOMAIN as SelectDomain
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
@@ -34,7 +33,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from custom_components.remeha_modbus.const import DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID
 from custom_components.remeha_modbus.coordinator import RemehaUpdateCoordinator
 from custom_components.remeha_modbus.errors import RemehaModbusError
-from custom_components.remeha_modbus.helpers.entities import EntityHandle
+from custom_components.remeha_modbus.helpers.entities import EntityHandle, async_get_entity_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -224,15 +223,7 @@ class RemehaSelectEntity[E: Enum](CoordinatorEntity[RemehaUpdateCoordinator], Se
         await super().async_added_to_hass()
 
         if self._dependent_entity is not None:
-            registry = er.async_get(self.hass)
-            entity_id = registry.async_get_entity_id(
-                self._dependent_entity.domain,
-                self._dependent_entity.platform,
-                self._dependent_entity.unique_id,
-            )
-
-            assert isinstance(entity_id, str)
-
+            entity_id = await async_get_entity_id(self.hass, self._dependent_entity)
             self.async_on_remove(
                 async_track_state_change_event(
                     self.hass, [entity_id], self._handle_dependent_entity_state_change

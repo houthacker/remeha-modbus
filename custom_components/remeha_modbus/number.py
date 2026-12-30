@@ -1,6 +1,5 @@
 """Platform for number entities in the Remeha Modbus integration."""
 
-import asyncio
 import logging
 from abc import ABC, abstractmethod
 from functools import cached_property
@@ -15,9 +14,8 @@ from homeassistant.components.number import NumberDeviceClass, NumberEntity
 from homeassistant.components.select.const import DOMAIN as SelectDomain
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfRatio, UnitOfTemperature, UnitOfTime
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
@@ -29,7 +27,7 @@ from custom_components.remeha_modbus.const import (
     TEMPERATURE_STEP,
 )
 from custom_components.remeha_modbus.coordinator import RemehaUpdateCoordinator
-from custom_components.remeha_modbus.helpers.entities import EntityHandle
+from custom_components.remeha_modbus.helpers.entities import EntityHandle, async_get_entity_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -115,51 +113,12 @@ class RemehaNumberEntity(CoordinatorEntity[RemehaUpdateCoordinator], NumberEntit
         await super().async_added_to_hass()
 
         if self._dependent_entity is not None:
-            entity_id = await self._async_dependent_entity_id(self._dependent_entity)
+            entity_id = await async_get_entity_id(self.hass, self._dependent_entity)
             self.async_on_remove(
                 async_track_state_change_event(
                     self.hass, [entity_id], self._handle_dependent_entity_state_change
                 )
             )
-
-    async def _async_dependent_entity_id(self, handle: EntityHandle) -> str:
-        """Return the entity id of the entity described by `handle`.
-
-        Platforms are set up concurrently, so the dependent entity may not be
-        registered yet when this entity is added.
-        """
-
-        registry = er.async_get(self.hass)
-
-        def lookup() -> str | None:
-            return registry.async_get_entity_id(handle.domain, handle.platform, handle.unique_id)
-
-        if (entity_id := lookup()) is not None:
-            return entity_id
-
-        future: asyncio.Future[str] = self.hass.loop.create_future()
-
-        @callback
-        def _handle_registry_update(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-            if event.data["action"] != "create" or future.done():
-                return
-            if (entity_id := lookup()) is not None:
-                future.set_result(entity_id)
-
-        remove_listener = self.hass.bus.async_listen(
-            er.EVENT_ENTITY_REGISTRY_UPDATED, _handle_registry_update
-        )
-
-        # The dependent entity may have been registered between the lookup above
-        # and the subscription.
-        if (entity_id := lookup()) is not None:
-            remove_listener()
-            return entity_id
-
-        try:
-            return await future
-        finally:
-            remove_listener()
 
     @abstractmethod
     def get_owning_device(self) -> int | None:

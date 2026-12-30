@@ -1,5 +1,6 @@
 """Test entities helper methods."""
 
+import asyncio
 import logging
 from datetime import timedelta
 
@@ -9,7 +10,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import EntityPlatform
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.remeha_modbus.helpers.entities import integration_entities
+from custom_components.remeha_modbus.const import DOMAIN
+from custom_components.remeha_modbus.helpers.entities import (
+    EntityHandle,
+    async_get_entity_id,
+    integration_entities,
+)
 
 
 async def test_integration_entities(
@@ -69,3 +75,79 @@ async def test_integration_entities(
 
     # Test non existing integration/entry title
     assert integration_entities(hass, "abc123") == []
+
+
+async def test_async_get_entity_id_already_registered(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test that async_get_entity_id returns immediately when the entity is registered."""
+
+    config_entry = MockConfigEntry(domain=DOMAIN, title="test")
+    config_entry.add_to_hass(hass)
+    entry = entity_registry.async_get_or_create(
+        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+    )
+
+    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+    entity_id = await async_get_entity_id(hass, handle)
+
+    assert entity_id == entry.entity_id
+
+
+async def test_async_get_entity_id_waits_for_registration(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test that async_get_entity_id waits for the entity to be registered."""
+
+    config_entry = MockConfigEntry(domain=DOMAIN, title="test")
+    config_entry.add_to_hass(hass)
+
+    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+
+    # Start the lookup before the entity is registered.
+    task = asyncio.create_task(async_get_entity_id(hass, handle))
+    await hass.async_block_till_done()
+
+    # The task should still be pending since the entity is not registered yet.
+    assert not task.done()
+
+    # Now register the entity.
+    entry = entity_registry.async_get_or_create(
+        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+    )
+    await hass.async_block_till_done()
+
+    entity_id = await task
+    assert entity_id == entry.entity_id
+
+
+async def test_async_get_entity_id_ignores_non_create_events(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test that async_get_entity_id ignores registry update events that are not creates."""
+
+    config_entry = MockConfigEntry(domain=DOMAIN, title="test")
+    config_entry.add_to_hass(hass)
+
+    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+
+    task = asyncio.create_task(async_get_entity_id(hass, handle))
+    await hass.async_block_till_done()
+
+    # Fire an update event for a different entity; the task should still be pending.
+    other_entry = entity_registry.async_get_or_create(
+        "sensor", DOMAIN, "other", config_entry=config_entry
+    )
+    entity_registry.async_update_entity(other_entry.entity_id, name="updated")
+    await hass.async_block_till_done()
+
+    assert not task.done()
+
+    # Now register the target entity.
+    entry = entity_registry.async_get_or_create(
+        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+    )
+    await hass.async_block_till_done()
+
+    entity_id = await task
+    assert entity_id == entry.entity_id
