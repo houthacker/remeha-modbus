@@ -25,7 +25,7 @@ This repository contains the Remeha modbus integration for Home Assistant
 
 - Run "python3" in current virtual environment to ensure the correct Python version is used for testing.
 - When entering a new environment or worktree, run `scripts/setup` to set up the virtual environment with all development dependencies (pylint, pre-commit hooks, etc.). This is required before committing. If uv reports that no download was found for the required Python version, the environment is running an outdated version of uv; upgrade it with `curl -LsSf https://astral.sh/uv/install.sh | sh` and run `scripts/setup` again.
-- After finishing a code session, run `uv run --no-sync pre-commit run` to check for linting and formatting issues.
+- After finishing a code session, run `uv run --no-sync prek run --all-files` to check for linting and formatting issues.
 
 ## Python Syntax Notes
 
