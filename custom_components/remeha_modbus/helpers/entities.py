@@ -1,6 +1,7 @@
 """Helper methods for entity-related functionality."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import overload
 
 from aio_remeha_modbus.gtw08.climate_zone import ClimateZone
@@ -159,3 +160,17 @@ def is_schedule_sync_enabled(hass: HomeAssistant) -> bool:
         return False
 
     return hass.states.get(schedule_sync_switch) == STATE_ON
+
+
+@dataclass(frozen=True)
+class EntityHandle:
+    """A handle for finding an entity based on its `unique_id`."""
+
+    domain: str
+    """The component domain of the entity, e.g. 'number' or 'light'."""
+
+    platform: str
+    """The integration the entity resides in, e.g. 'remeha_modbus'."""
+
+    unique_id: str
+    """The unique id of the entity."""

@@ -231,6 +231,9 @@
       "bivalent_temperature": {
         "name": "Bivalent temperature"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "Maximum cooling demand flow temperature override"
+      },
       "compressor_min_temperature": {
         "name": "DHW compressor minimum temperature"
       },
@@ -246,6 +249,9 @@
       "heating_curve_slope": {
         "name": "{zone} heating curve slope"
       },
+      "heating_flow_setpoint_override": {
+        "name": "Maximum heat demand flow temperature override"
+      },
       "max_dhw_production_time": {
         "name": "Maximum DHW production duration"
       },
@@ -254,6 +260,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "Summer/winter neutral band"
+      },
+      "power_setpoint_override": {
+        "name": "Relative power heat demand override"
       },
       "starting_delay_ch_backup": {
         "name": "CH backup delay"
@@ -823,6 +832,9 @@
     },
     "value_not_an_int": {
       "message": "The passed value {value} is not an integer number. Please remove any decimals and try again."
+    },
+    "value_not_an_int_percentage": {
+      "message": "The passed value {value} is not an integer percentage. Please remove any decimals and try again."
     }
   },
   "issues": {

@@ -230,6 +230,9 @@
       "bivalent_temperature": {
         "name": "Bivalente temperatuur"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "Maximale flowtemperatuur koeltevraag (geforceerd)"
+      },
       "compressor_min_temperature": {
         "name": "SWW compressor minimum temperatuur"
       },
@@ -245,6 +248,9 @@
       "heating_curve_slope": {
         "name": "{zone} stooklijn helling"
       },
+      "heating_flow_setpoint_override": {
+        "name": "Maximale flowtemperatuur warmtevraag (geforceerd)"
+      },
       "max_dhw_production_time": {
         "name": "Maximale duur SWW productie"
       },
@@ -253,6 +259,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "Zomer/winter verschiltemperatuur"
+      },
+      "power_setpoint_override": {
+        "name": "Relatief vermogen warmtevraag (geforceerd)"
       },
       "starting_delay_ch_backup": {
         "name": "Vertraging CV backup"
@@ -822,6 +831,9 @@
     },
     "value_not_an_int": {
       "message": "De opgegeven waarde {value} is geen geheel getal. Verwijder de decimalen en probeer het opnieuw."
+    },
+    "value_not_an_int_percentage": {
+      "message": "De opgegeven waarde {value} is geen (geheel) percentage."
     }
   },
   "issues": {

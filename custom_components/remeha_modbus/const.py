@@ -79,6 +79,12 @@ ISSUE_DISCOVERY_TABLE_CORRUPTED_LEARN_MORE_URL: Final[str] = (
 
 ISSUE_RESTART_REQUIRED_REDISCOVERY: Final[str] = "restart_required_force_system_rediscovery"
 
+ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID: Final[str] = "rc_remote_control_type"
+"""The entity `unique_id` of the External Remote Control Type.
+
+Because other entities depend on this one, its `unique_id` is shared as a constant.
+"""
+
 ATTR_ZONE_ID: Final[str] = "zone_id"
 """Attribute in `climate` entities containing the related `ClimateZone` id."""
 
