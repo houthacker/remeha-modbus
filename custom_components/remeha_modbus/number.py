@@ -735,7 +735,7 @@ class RemehaHeatingCurveBaseNumber(RemehaHeatingCurveNumber):
         """Return the maximum flow temperature of the zone (parameter CP000), capped at 75 °C."""
 
         # The library refuses curve bases above 75 °C, whatever CP000 allows.
-        return float(min(self._zone.max_temp, 75.0))
+        return float(min(self._zone.flow_max_setpoint or Limits.CH_MAX_TEMP, 75.0))
 
 
 class HeatingCurveBaseComfort(RemehaHeatingCurveBaseNumber):
