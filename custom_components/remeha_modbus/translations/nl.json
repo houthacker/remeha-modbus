@@ -361,14 +361,14 @@
           "normally_closed": "Ingang actief op Normaal Gesloten contact"
         }
       },
-      "rc_modbus_mapping": {
+      "modbus_mapping": {
         "name": "Modbus mapping",
         "state": {
           "default": "Standaard",
           "siemens_compatibility": "Siemens compatibel"
         }
       },
-      "rc_remote_control_type": {
+      "remote_control_type": {
         "name": "Aansturing externe regeling",
         "state": {
           "remote_management_both": "Vermogen en temperatuur",
@@ -377,7 +377,7 @@
           "monitoring_only": "Alleen monitoring"
         }
       },
-      "rc_heat_demand": {
+      "heat_demand_type": {
         "name": "Bedrijfsmodus externe regeling",
         "state": {
           "none": "Uit / stand-by",

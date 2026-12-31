@@ -271,12 +271,12 @@ class PowerSetpointOverride(RemehaApplianceNumberEntity):
     def available(self) -> bool:
         """Whether this entity is available.
 
-        This entity is unavailable when `select.rc_remote_control_type`
+        This entity is unavailable when `select.remote_control_type`
         is `MONITORING_ONLY`.
         """
 
         return (
-            self.coordinator.get_main_control_monitoring().rc_remote_control_type
+            self.coordinator.get_main_control_monitoring().remote_control_type
             is not RemoteControlType.MONITORING_ONLY
             and super().available
         )
@@ -285,12 +285,12 @@ class PowerSetpointOverride(RemehaApplianceNumberEntity):
     def native_value(self) -> float | None:
         """Return the power setpoint as a percentage."""
 
-        return self.coordinator.get_main_control_monitoring().rc_heat_demand_power_setpoint
+        return self.coordinator.get_main_control_monitoring().power_setpoint_override
 
     @override
     async def async_set_native_value(self, value: float) -> None:
         try:
-            await self.coordinator.get_main_control_monitoring().async_set_rc_heat_demand_power_setpoint(
+            await self.coordinator.get_main_control_monitoring().async_set_power_setpoint_override(
                 int(value)
             )
             self.async_write_ha_state()
@@ -331,12 +331,12 @@ class HeatingFlowSetpointOverride(RemehaApplianceNumberEntity):
     def available(self) -> bool:
         """Whether this entity is available.
 
-        This entity is unavailable when `select.rc_remote_control_type`
+        This entity is unavailable when `select.remote_control_type`
         is `MONITORING_ONLY`.
         """
 
         return (
-            self.coordinator.get_main_control_monitoring().rc_remote_control_type
+            self.coordinator.get_main_control_monitoring().remote_control_type
             is not RemoteControlType.MONITORING_ONLY
             and super().available
         )
@@ -345,12 +345,14 @@ class HeatingFlowSetpointOverride(RemehaApplianceNumberEntity):
     def native_value(self) -> float | None:
         """Return the heating setpoint."""
 
-        return self.coordinator.get_main_control_monitoring().rc_heat_demand_heating_setpoint
+        return self.coordinator.get_main_control_monitoring().heating_flow_setpoint_override
 
     @override
     async def async_set_native_value(self, value: float) -> None:
-        await self.coordinator.get_main_control_monitoring().async_set_rc_heat_demand_heating_setpoint(
-            int(value)
+        await (
+            self.coordinator.get_main_control_monitoring().async_set_heating_flow_setpoint_override(
+                int(value)
+            )
         )
         self.async_write_ha_state()
 
@@ -384,12 +386,12 @@ class CoolingFlowSetpointOverride(RemehaApplianceNumberEntity):
     def available(self) -> bool:
         """Whether this entity is available.
 
-        This entity is unavailable when `select.rc_remote_control_type`
+        This entity is unavailable when `select.remote_control_type`
         is `MONITORING_ONLY`.
         """
 
         return (
-            self.coordinator.get_main_control_monitoring().rc_remote_control_type
+            self.coordinator.get_main_control_monitoring().remote_control_type
             is not RemoteControlType.MONITORING_ONLY
             and super().available
         )
@@ -398,12 +400,14 @@ class CoolingFlowSetpointOverride(RemehaApplianceNumberEntity):
     def native_value(self) -> float | None:
         """Return the cooling setpoint."""
 
-        return self.coordinator.get_main_control_monitoring().rc_heat_demand_cooling_setpoint
+        return self.coordinator.get_main_control_monitoring().cooling_flow_setpoint_override
 
     @override
     async def async_set_native_value(self, value: float) -> None:
-        await self.coordinator.get_main_control_monitoring().async_set_rc_heat_demand_cooling_setpoint(
-            int(value)
+        await (
+            self.coordinator.get_main_control_monitoring().async_set_cooling_flow_setpoint_override(
+                int(value)
+            )
         )
         self.async_write_ha_state()
 

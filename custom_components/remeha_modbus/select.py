@@ -98,10 +98,10 @@ async def async_setup_entry(
             api=api,
             coordinator=coordinator,
             parent_device_id=parent_device_id,
-            name="rc_modbus_mapping",
+            name="modbus_mapping",
             options=ModbusMapping,
-            get_current_option_func=lambda a: a.main_control_monitoring.rc_modbus_mapping,
-            set_current_option_func=api.main_control_monitoring.async_set_rc_modbus_mapping,
+            get_current_option_func=lambda a: a.main_control_monitoring.modbus_mapping,
+            set_current_option_func=api.main_control_monitoring.async_set_modbus_mapping,
         ),
         RemehaSelectEntity(
             api=api,
@@ -109,19 +109,19 @@ async def async_setup_entry(
             parent_device_id=parent_device_id,
             name=ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID,
             options=RemoteControlType,
-            get_current_option_func=lambda a: a.main_control_monitoring.rc_remote_control_type,
-            set_current_option_func=api.main_control_monitoring.async_set_rc_remote_control_type,
+            get_current_option_func=lambda a: a.main_control_monitoring.remote_control_type,
+            set_current_option_func=api.main_control_monitoring.async_set_remote_control_type,
         ),
         RemehaSelectEntity(
             api=api,
             coordinator=coordinator,
             parent_device_id=parent_device_id,
-            name="rc_heat_demand",
+            name="heat_demand_type",
             options=RemoteHeatDemandType,
-            get_current_option_func=lambda a: a.main_control_monitoring.rc_heat_demand,
-            set_current_option_func=api.main_control_monitoring.async_set_rc_heat_demand,
+            get_current_option_func=lambda a: a.main_control_monitoring.heat_demand_type,
+            set_current_option_func=api.main_control_monitoring.async_set_heat_demand_type,
             availability_func=lambda a: (
-                a.main_control_monitoring.rc_remote_control_type
+                a.main_control_monitoring.remote_control_type
                 is not RemoteControlType.MONITORING_ONLY
             ),
             dependent_entity=EntityHandle(

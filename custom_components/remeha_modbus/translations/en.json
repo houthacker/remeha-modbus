@@ -362,14 +362,14 @@
           "normally_closed": "Normally closed (input active when contact is open)"
         }
       },
-      "rc_modbus_mapping": {
+      "modbus_mapping": {
         "name": "Modbus mapping",
         "state": {
           "default": "Default",
           "siemens_compatibility": "Siemens compatible"
         }
       },
-      "rc_remote_control_type": {
+      "remote_control_type": {
         "name": "External remote control",
         "state": {
           "remote_management_both": "Power and temperature",
@@ -378,7 +378,7 @@
           "monitoring_only": "Monitoring only"
         }
       },
-      "rc_heat_demand": {
+      "heat_demand_type": {
         "name": "External remote control mode",
         "state": {
           "none": "Off / standby",

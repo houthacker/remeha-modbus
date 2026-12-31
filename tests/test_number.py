@@ -711,7 +711,7 @@ async def test_power_setpoint_setter_error(
     with (
         patch.object(
             remeha_api.main_control_monitoring,
-            "async_set_rc_heat_demand_power_setpoint",
+            "async_set_power_setpoint_override",
             side_effect=ValueError,
         ),
         patch(

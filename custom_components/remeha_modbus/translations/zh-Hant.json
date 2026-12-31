@@ -362,14 +362,14 @@
           "normally_closed": "常閉（接點開啟時輸入啟動）"
         }
       },
-      "rc_modbus_mapping": {
+      "modbus_mapping": {
         "name": "Modbus 映射",
         "state": {
           "default": "預設值",
           "siemens_compatibility": "Siemens 相容"
         }
       },
-      "rc_remote_control_type": {
+      "remote_control_type": {
         "name": "外部遠端控制",
         "state": {
           "remote_management_both": "功率與溫度",
@@ -378,7 +378,7 @@
           "monitoring_only": "僅監控"
         }
       },
-      "rc_heat_demand": {
+      "heat_demand_type": {
         "name": "外部遠端控制模式",
         "state": {
           "none": "關閉 / 待機",

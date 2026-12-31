@@ -10,7 +10,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import EntityPlatform
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.remeha_modbus.const import DOMAIN
+from custom_components.remeha_modbus.const import DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID
 from custom_components.remeha_modbus.helpers.entities import (
     EntityHandle,
     async_get_entity_id,
@@ -85,10 +85,10 @@ async def test_async_get_entity_id_already_registered(
     config_entry = MockConfigEntry(domain=DOMAIN, title="test")
     config_entry.add_to_hass(hass)
     entry = entity_registry.async_get_or_create(
-        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+        "select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID, config_entry=config_entry
     )
 
-    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+    handle = EntityHandle("select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID)
     entity_id = await async_get_entity_id(hass, handle)
 
     assert entity_id == entry.entity_id
@@ -102,7 +102,7 @@ async def test_async_get_entity_id_waits_for_registration(
     config_entry = MockConfigEntry(domain=DOMAIN, title="test")
     config_entry.add_to_hass(hass)
 
-    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+    handle = EntityHandle("select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID)
 
     # Start the lookup before the entity is registered.
     task = asyncio.create_task(async_get_entity_id(hass, handle))
@@ -113,7 +113,7 @@ async def test_async_get_entity_id_waits_for_registration(
 
     # Now register the entity.
     entry = entity_registry.async_get_or_create(
-        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+        "select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID, config_entry=config_entry
     )
     await hass.async_block_till_done()
 
@@ -129,7 +129,7 @@ async def test_async_get_entity_id_ignores_non_create_events(
     config_entry = MockConfigEntry(domain=DOMAIN, title="test")
     config_entry.add_to_hass(hass)
 
-    handle = EntityHandle("select", DOMAIN, "rc_remote_control_type")
+    handle = EntityHandle("select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID)
 
     task = asyncio.create_task(async_get_entity_id(hass, handle))
     await hass.async_block_till_done()
@@ -145,7 +145,7 @@ async def test_async_get_entity_id_ignores_non_create_events(
 
     # Now register the target entity.
     entry = entity_registry.async_get_or_create(
-        "select", DOMAIN, "rc_remote_control_type", config_entry=config_entry
+        "select", DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID, config_entry=config_entry
     )
     await hass.async_block_till_done()
 

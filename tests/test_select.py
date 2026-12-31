@@ -27,9 +27,9 @@ BLOCKING_INPUT_SELECTS = [
     "blocking_input_2_configuration",
 ]
 REMOTE_CONTROL_SELECTS = [
-    "rc_modbus_mapping",
-    "rc_remote_control_type",
-    "rc_heat_demand",
+    "modbus_mapping",
+    "remote_control_type",
+    "heat_demand_type",
 ]
 COMMON_SELECTS = [SILENT_MODE, *BLOCKING_INPUT_SELECTS, *REMOTE_CONTROL_SELECTS]
 
@@ -345,10 +345,10 @@ async def test_remote_control_select_option(
 
 
 @pytest.mark.parametrize("remeha_modbus_unit", ["azorra_ace_store.json"], indirect=True)
-async def test_rc_heat_demand_availability_follows_remote_control_type(
+async def test_heat_demand_type_availability_follows_remote_control_type(
     hass: HomeAssistant, remeha_api, mock_config_entry, remeha_modbus_unit
 ):
-    """Test that rc_heat_demand is unavailable while the remote control type is monitoring_only."""
+    """Test that heat_demand_type is unavailable while the remote control type is monitoring_only."""
 
     with patch(
         "aio_remeha_modbus.gtw08.GTW08",
@@ -362,7 +362,7 @@ async def test_rc_heat_demand_availability_follows_remote_control_type(
         heat_demand_id = _entity_id(hass, REMOTE_CONTROL_SELECTS[2])
         control_type_id = _entity_id(hass, REMOTE_CONTROL_SELECTS[1])
 
-        # The fixture reads as remote_management_both, so rc_heat_demand is available.
+        # The fixture reads as remote_management_both, so heat_demand_type is available.
         state = hass.states.get(heat_demand_id)
         assert state is not None
         assert state.state == "none"
@@ -375,7 +375,7 @@ async def test_rc_heat_demand_availability_follows_remote_control_type(
         )
         await hass.async_block_till_done()
 
-        # Switching to monitoring_only makes rc_heat_demand unavailable.
+        # Switching to monitoring_only makes heat_demand_type unavailable.
         state = hass.states.get(heat_demand_id)
         assert state is not None
         assert state.state == STATE_UNAVAILABLE
@@ -404,7 +404,7 @@ async def test_remote_control_select_setter_error(
     with (
         patch.object(
             remeha_api.main_control_monitoring,
-            "async_set_rc_heat_demand",
+            "async_set_heat_demand_type",
             side_effect=ValueError,
         ),
         patch(
