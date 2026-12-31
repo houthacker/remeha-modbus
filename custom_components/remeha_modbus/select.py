@@ -15,17 +15,25 @@ from aio_remeha_modbus.gtw08.appliance import (
     DigitalInputConfiguration,
     SilentMode,
 )
+from aio_remeha_modbus.gtw08.main_control_monitoring import (
+    ModbusMapping,
+    RemoteControlType,
+    RemoteHeatDemandType,
+)
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard, DeviceBoardType
 from homeassistant.components.select import SelectEntity
+from homeassistant.components.select.const import DOMAIN as SelectDomain
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from custom_components.remeha_modbus.const import DOMAIN
+from custom_components.remeha_modbus.const import DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID
 from custom_components.remeha_modbus.coordinator import RemehaUpdateCoordinator
 from custom_components.remeha_modbus.errors import RemehaModbusError
+from custom_components.remeha_modbus.helpers.entities import EntityHandle, async_get_entity_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +93,40 @@ async def async_setup_entry(
             options=BlockingInputSetting,
             get_current_option_func=lambda a: a.appliance.blocking_input_2_setting,
             set_current_option_func=api.appliance.async_set_blocking_input_2_setting,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name="modbus_mapping",
+            options=ModbusMapping,
+            get_current_option_func=lambda a: a.main_control_monitoring.modbus_mapping,
+            set_current_option_func=api.main_control_monitoring.async_set_modbus_mapping,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name=ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID,
+            options=RemoteControlType,
+            get_current_option_func=lambda a: a.main_control_monitoring.remote_control_type,
+            set_current_option_func=api.main_control_monitoring.async_set_remote_control_type,
+        ),
+        RemehaSelectEntity(
+            api=api,
+            coordinator=coordinator,
+            parent_device_id=parent_device_id,
+            name="heat_demand_type",
+            options=RemoteHeatDemandType,
+            get_current_option_func=lambda a: a.main_control_monitoring.heat_demand_type,
+            set_current_option_func=api.main_control_monitoring.async_set_heat_demand_type,
+            availability_func=lambda a: (
+                a.main_control_monitoring.remote_control_type
+                is not RemoteControlType.MONITORING_ONLY
+            ),
+            dependent_entity=EntityHandle(
+                SelectDomain, DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID
+            ),
         ),
     ]
 
@@ -147,6 +189,8 @@ class RemehaSelectEntity[E: Enum](CoordinatorEntity[RemehaUpdateCoordinator], Se
         options: type[E],
         get_current_option_func: Callable[[GTW08], E | None],
         set_current_option_func: Callable[[E], CoroutineType[Any, Any, None]],
+        availability_func: Callable[[GTW08], bool] | None = None,
+        dependent_entity: EntityHandle | None = None,
     ):
         """Create a new select entity."""
 
@@ -159,12 +203,42 @@ class RemehaSelectEntity[E: Enum](CoordinatorEntity[RemehaUpdateCoordinator], Se
         self._enum_type = options
         self._getter = get_current_option_func
         self._setter = set_current_option_func
+        self._availability_func = availability_func
+        self._dependent_entity = dependent_entity
 
         self._attr_unique_id = name
         self._attr_options = [e.name.lower() for e in options]
         self._attr_translation_key = name
 
         self._api = api
+
+    @callback
+    def _handle_dependent_entity_state_change(self, _) -> None:
+        self.async_write_ha_state()
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to updates of the dependent entity, if provided."""
+
+        await super().async_added_to_hass()
+
+        if self._dependent_entity is not None:
+            entity_id = await async_get_entity_id(self.hass, self._dependent_entity)
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, [entity_id], self._handle_dependent_entity_state_change
+                )
+            )
+
+    @property
+    @override
+    def available(self) -> bool:
+        """Whether this entity is available."""
+
+        if self._availability_func is not None:
+            return self._availability_func(self._api) and super().available
+
+        return super().available
 
     @property
     @override
@@ -184,9 +258,17 @@ class RemehaSelectEntity[E: Enum](CoordinatorEntity[RemehaUpdateCoordinator], Se
             )
 
         value = self._enum_type[option.upper()]
-        await self._setter(value)
 
-        self.async_write_ha_state()
+        try:
+            await self._setter(value)
+
+            self.async_write_ha_state()
+        except ValueError as ex:
+            raise RemehaModbusError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_select_option",
+                translation_placeholders={"option": option},
+            ) from ex
 
     @cached_property
     def device_info(self) -> DeviceInfo | None:

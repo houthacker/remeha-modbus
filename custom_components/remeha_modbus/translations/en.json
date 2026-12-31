@@ -231,6 +231,9 @@
       "bivalent_temperature": {
         "name": "Bivalent temperature"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "Maximum cooling demand flow temperature override"
+      },
       "compressor_min_temperature": {
         "name": "DHW compressor minimum temperature"
       },
@@ -246,6 +249,9 @@
       "heating_curve_slope": {
         "name": "{zone} heating curve slope"
       },
+      "heating_flow_setpoint_override": {
+        "name": "Maximum heat demand flow temperature override"
+      },
       "max_dhw_production_time": {
         "name": "Maximum DHW production duration"
       },
@@ -254,6 +260,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "Summer/winter neutral band"
+      },
+      "power_setpoint_override": {
+        "name": "Relative power heat demand override"
       },
       "starting_delay_ch_backup": {
         "name": "CH backup delay"
@@ -351,6 +360,32 @@
         "state": {
           "normally_open": "Normally open (input active when contact is closed)",
           "normally_closed": "Normally closed (input active when contact is open)"
+        }
+      },
+      "modbus_mapping": {
+        "name": "Modbus mapping",
+        "state": {
+          "default": "Default",
+          "siemens_compatibility": "Siemens compatible"
+        }
+      },
+      "remote_control_type": {
+        "name": "External remote control",
+        "state": {
+          "remote_management_both": "Power and temperature",
+          "remote_management_power": "Power only",
+          "remote_management_temperature": "Temperature only",
+          "monitoring_only": "Monitoring only"
+        }
+      },
+      "heat_demand_type": {
+        "name": "External remote control mode",
+        "state": {
+          "none": "Off / standby",
+          "cooling_siemens": "Cooling (compatible)",
+          "heating_siemens": "Heating (compatible)",
+          "heating": "Heating",
+          "cooling": "Cooling"
         }
       }
     },
@@ -539,6 +574,9 @@
       },
       "hybrid_internal_setpoint": {
         "name": "Hybrid internal setpoint"
+      },
+      "internal_setpoint": {
+        "name": "Internal setpoint"
       },
       "outside_temperature": {
         "name": "Outside temperature"
@@ -732,6 +770,9 @@
     "incorrect_entity_platform": {
       "message": "Entity {entity_id} doesn't belong to the expected platform {expected_platform} and/or the integration {expected_component}."
     },
+    "invalid_select_option": {
+      "message": "Selected option {option} is not valid for this entity."
+    },
     "mainboard_not_found": {
       "message": "No mainboard found. Reset the modbus discovery table from the repairs dashboard to resolve this."
     },
@@ -791,6 +832,9 @@
     },
     "value_not_an_int": {
       "message": "The passed value {value} is not an integer number. Please remove any decimals and try again."
+    },
+    "value_not_an_int_percentage": {
+      "message": "The passed value {value} is not an integer percentage. Please remove any decimals and try again."
     }
   },
   "issues": {

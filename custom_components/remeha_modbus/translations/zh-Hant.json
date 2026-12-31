@@ -231,6 +231,9 @@
       "bivalent_temperature": {
         "name": "雙效溫度"
       },
+      "cooling_flow_setpoint_override": {
+        "name": "最大冷卻需求出水溫度（強制）"
+      },
       "compressor_min_temperature": {
         "name": "生活熱水壓縮機最低溫度"
       },
@@ -246,6 +249,9 @@
       "heating_curve_slope": {
         "name": "{zone} 加熱曲線斜率"
       },
+      "heating_flow_setpoint_override": {
+        "name": "最大加熱需求出水溫度（強制）"
+      },
       "max_dhw_production_time": {
         "name": "生活熱水最長製熱時間"
       },
@@ -254,6 +260,9 @@
       },
       "neutral_band_summer_winter": {
         "name": "夏/冬中性區間"
+      },
+      "power_setpoint_override": {
+        "name": "相對加熱需求功率（強制）"
       },
       "starting_delay_ch_backup": {
         "name": "中央暖氣備援延遲"
@@ -351,6 +360,32 @@
         "state": {
           "normally_open": "常開（接點閉合時輸入啟動）",
           "normally_closed": "常閉（接點開啟時輸入啟動）"
+        }
+      },
+      "modbus_mapping": {
+        "name": "Modbus 映射",
+        "state": {
+          "default": "預設值",
+          "siemens_compatibility": "Siemens 相容"
+        }
+      },
+      "remote_control_type": {
+        "name": "外部遠端控制",
+        "state": {
+          "remote_management_both": "功率與溫度",
+          "remote_management_power": "僅功率",
+          "remote_management_temperature": "僅溫度",
+          "monitoring_only": "僅監控"
+        }
+      },
+      "heat_demand_type": {
+        "name": "外部遠端控制模式",
+        "state": {
+          "none": "關閉 / 待機",
+          "cooling_siemens": "冷卻（相容）",
+          "heating_siemens": "加熱（相容）",
+          "heating": "加熱",
+          "cooling": "冷卻"
         }
       }
     },
@@ -539,6 +574,9 @@
       },
       "hybrid_internal_setpoint": {
         "name": "混合模式內部設定點"
+      },
+      "internal_setpoint": {
+        "name": "內部設定點"
       },
       "outside_temperature": {
         "name": "室外溫度"
@@ -732,6 +770,9 @@
     "incorrect_entity_platform": {
       "message": "實體 {entity_id} 不屬於預期的平台 {expected_platform} 和/或整合 {expected_component}。"
     },
+    "invalid_select_option": {
+      "message": "選取的選項 {option} 不適用於此實體。"
+    },
     "mainboard_not_found": {
       "message": "找不到主機板。請從修復儀表板重設 Modbus 探索表以解決此問題。"
     },
@@ -791,6 +832,9 @@
     },
     "value_not_an_int": {
       "message": "傳入的值 {value} 不是整數。請移除小數後再試一次。"
+    },
+    "value_not_an_int_percentage": {
+      "message": "傳入的值 {value} 不是整數百分比。請移除小數後再試一次。"
     }
   },
   "issues": {

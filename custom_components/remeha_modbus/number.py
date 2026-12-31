@@ -8,21 +8,26 @@ from typing import override
 from aio_remeha_modbus.gtw08 import GTW08
 from aio_remeha_modbus.gtw08.climate_zone import ClimateZone
 from aio_remeha_modbus.gtw08.const import Limits
+from aio_remeha_modbus.gtw08.main_control_monitoring import RemoteControlType
 from aio_remeha_modbus.gtw08.system_discovery_table import DeviceBoard
 from homeassistant.components.number import NumberDeviceClass, NumberEntity
+from homeassistant.components.select.const import DOMAIN as SelectDomain
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfTemperature, UnitOfTime
-from homeassistant.core import HomeAssistant
+from homeassistant.const import UnitOfRatio, UnitOfTemperature, UnitOfTime
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from custom_components.remeha_modbus.const import (
     DOMAIN,
+    ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID,
     TEMPERATURE_STEP,
 )
 from custom_components.remeha_modbus.coordinator import RemehaUpdateCoordinator
+from custom_components.remeha_modbus.helpers.entities import EntityHandle, async_get_entity_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,6 +45,24 @@ async def async_setup_entry(
     # TODO Is this the correct parent device board?
     mainboard: DeviceBoard = coordinator.get_mainboard()
     entities += [
+        PowerSetpointOverride(
+            api,
+            coordinator,
+            mainboard.id,
+            EntityHandle(SelectDomain, DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID),
+        ),
+        HeatingFlowSetpointOverride(
+            api,
+            coordinator,
+            mainboard.id,
+            EntityHandle(SelectDomain, DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID),
+        ),
+        CoolingFlowSetpointOverride(
+            api,
+            coordinator,
+            mainboard.id,
+            EntityHandle(SelectDomain, DOMAIN, ENTITY_REMOTE_CONTROL_TYPE_UNIQUE_ID),
+        ),
         RemehaSummerWinterNumber(api, coordinator, mainboard.id),
         RemehaNeutralBandNumber(api, coordinator, mainboard.id),
         RemehaBivalentTemperature(api, coordinator, mainboard.id),
@@ -67,12 +90,35 @@ async def async_setup_entry(
 class RemehaNumberEntity(CoordinatorEntity[RemehaUpdateCoordinator], NumberEntity, ABC):
     """A generic number entity."""
 
-    def __init__(self, api: GTW08, coordinator: RemehaUpdateCoordinator):
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        dependent_entity: EntityHandle | None = None,
+    ):
         """Create a new number entity."""
 
         super().__init__(coordinator)
 
         self._api: GTW08 = api
+        self._dependent_entity = dependent_entity
+
+    @callback
+    def _handle_dependent_entity_state_change(self, _) -> None:
+        self.async_write_ha_state()
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe to dependent entity updates if one was provided."""
+
+        await super().async_added_to_hass()
+
+        if self._dependent_entity is not None:
+            entity_id = await async_get_entity_id(self.hass, self._dependent_entity)
+            self.async_on_remove(
+                async_track_state_change_event(
+                    self.hass, [entity_id], self._handle_dependent_entity_state_change
+                )
+            )
 
     @abstractmethod
     def get_owning_device(self) -> int | None:
@@ -111,11 +157,15 @@ class RemehaApplianceNumberEntity(RemehaNumberEntity):
     """A number entity that resides on the appliance level."""
 
     def __init__(
-        self, api: GTW08, coordinator: RemehaUpdateCoordinator, owning_device_id: int | None
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        owning_device_id: int | None,
+        dependent_entity: EntityHandle | None = None,
     ):
         """Create a new appliance-level number entity."""
 
-        super().__init__(api, coordinator)
+        super().__init__(api, coordinator, dependent_entity)
 
         self._owning_device_id = owning_device_id
 
@@ -127,10 +177,16 @@ class RemehaApplianceNumberEntity(RemehaNumberEntity):
 class RemehaZonedNumberEntity(RemehaNumberEntity):
     """A number entity belonging to a climate zone."""
 
-    def __init__(self, api: GTW08, coordinator: RemehaUpdateCoordinator, zone_id: int):
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        zone_id: int,
+        dependent_entity: EntityHandle | None = None,
+    ):
         """Create a new zoned number entity."""
 
-        super().__init__(api, coordinator)
+        super().__init__(api, coordinator, dependent_entity)
 
         self._zone_id = zone_id
 
@@ -159,10 +215,16 @@ class DhwHysteresisEntity(RemehaZonedNumberEntity):
     _attr_should_poll = False
     _attr_translation_key = "dhw_hysteresis"
 
-    def __init__(self, api: GTW08, coordinator: RemehaUpdateCoordinator, zone_id: int):
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        zone_id: int,
+        dependent_entity: EntityHandle | None = None,
+    ):
         """Create a new DHW hysteresis entity."""
 
-        super().__init__(api, coordinator, zone_id)
+        super().__init__(api, coordinator, zone_id, dependent_entity)
 
         self._attr_unique_id = f"dhw_zone_{zone_id}_hysteresis"
 
@@ -177,6 +239,176 @@ class DhwHysteresisEntity(RemehaZonedNumberEntity):
 
         zone: ClimateZone = self._zone
         await zone.async_set_dhw_calorifier_hysteresis(value)
+        self.async_write_ha_state()
+
+
+class PowerSetpointOverride(RemehaApplianceNumberEntity):
+    """Entity to configure the power percentage for external remote control."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = NumberDeviceClass.POWER_FACTOR
+    _attr_native_min_value = 0
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = UnitOfRatio.PERCENTAGE
+    _attr_should_poll = False
+    _attr_translation_key = "power_setpoint_override"
+
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        owning_device_id: int | None,
+        dependent_entity: EntityHandle | None = None,
+    ):
+        """Create a power setpoint entity."""
+
+        super().__init__(api, coordinator, owning_device_id, dependent_entity)
+
+        self._attr_unique_id = "power_setpoint_override"
+
+    @property
+    def available(self) -> bool:
+        """Whether this entity is available.
+
+        This entity is unavailable when `select.remote_control_type`
+        is `MONITORING_ONLY`.
+        """
+
+        return (
+            self.coordinator.get_main_control_monitoring().remote_control_type
+            is not RemoteControlType.MONITORING_ONLY
+            and super().available
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the power setpoint as a percentage."""
+
+        return self.coordinator.get_main_control_monitoring().power_setpoint_override
+
+    @override
+    async def async_set_native_value(self, value: float) -> None:
+        try:
+            await self.coordinator.get_main_control_monitoring().async_set_power_setpoint_override(
+                int(value)
+            )
+            self.async_write_ha_state()
+        except ValueError as ex:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="value_not_an_int_percentage",
+                translation_placeholders={"value": str(value)},
+            ) from ex
+
+
+class HeatingFlowSetpointOverride(RemehaApplianceNumberEntity):
+    """Entity to override the CH heating flow temperature."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = NumberDeviceClass.TEMPERATURE
+    _attr_native_min_value = 20
+    _attr_native_max_value = 70
+    _attr_native_step = TEMPERATURE_STEP
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_should_poll = False
+    _attr_translation_key = "heating_flow_setpoint_override"
+
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        owning_device_id: int | None,
+        dependent_entity: EntityHandle | None = None,
+    ):
+        """Create a heating setpoint entity."""
+
+        super().__init__(api, coordinator, owning_device_id, dependent_entity)
+
+        self._attr_unique_id = "heating_flow_setpoint_override"
+
+    @property
+    def available(self) -> bool:
+        """Whether this entity is available.
+
+        This entity is unavailable when `select.remote_control_type`
+        is `MONITORING_ONLY`.
+        """
+
+        return (
+            self.coordinator.get_main_control_monitoring().remote_control_type
+            is not RemoteControlType.MONITORING_ONLY
+            and super().available
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the heating setpoint."""
+
+        return self.coordinator.get_main_control_monitoring().heating_flow_setpoint_override
+
+    @override
+    async def async_set_native_value(self, value: float) -> None:
+        await (
+            self.coordinator.get_main_control_monitoring().async_set_heating_flow_setpoint_override(
+                int(value)
+            )
+        )
+        self.async_write_ha_state()
+
+
+class CoolingFlowSetpointOverride(RemehaApplianceNumberEntity):
+    """Entity to override the CH cooling flow temperature."""
+
+    _attr_has_entity_name = True
+    _attr_device_class = NumberDeviceClass.TEMPERATURE
+    _attr_native_min_value = 11
+    _attr_native_max_value = 23
+    _attr_native_step = TEMPERATURE_STEP
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_should_poll = False
+    _attr_translation_key = "cooling_flow_setpoint_override"
+
+    def __init__(
+        self,
+        api: GTW08,
+        coordinator: RemehaUpdateCoordinator,
+        owning_device_id: int | None,
+        dependent_entity: EntityHandle | None = None,
+    ):
+        """Create a cooling setpoint entity."""
+
+        super().__init__(api, coordinator, owning_device_id, dependent_entity)
+
+        self._attr_unique_id = "cooling_flow_setpoint_override"
+
+    @property
+    def available(self) -> bool:
+        """Whether this entity is available.
+
+        This entity is unavailable when `select.remote_control_type`
+        is `MONITORING_ONLY`.
+        """
+
+        return (
+            self.coordinator.get_main_control_monitoring().remote_control_type
+            is not RemoteControlType.MONITORING_ONLY
+            and super().available
+        )
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the cooling setpoint."""
+
+        return self.coordinator.get_main_control_monitoring().cooling_flow_setpoint_override
+
+    @override
+    async def async_set_native_value(self, value: float) -> None:
+        await (
+            self.coordinator.get_main_control_monitoring().async_set_cooling_flow_setpoint_override(
+                int(value)
+            )
+        )
         self.async_write_ha_state()
 
 
@@ -507,7 +739,7 @@ class RemehaHeatingCurveBaseNumber(RemehaHeatingCurveNumber):
         """Return the maximum flow temperature of the zone (parameter CP000), capped at 75 °C."""
 
         # The library refuses curve bases above 75 °C, whatever CP000 allows.
-        return float(min(self._zone.max_temp, 75.0))
+        return float(min(self._zone.flow_max_setpoint or Limits.CH_MAX_TEMP, 75.0))
 
 
 class HeatingCurveBaseComfort(RemehaHeatingCurveBaseNumber):

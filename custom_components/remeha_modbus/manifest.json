@@ -13,7 +13,7 @@
   "loggers": ["remeha_modbus"],
   "quality_scale": "bronze",
   "requirements": [
-    "aio-remeha-modbus==4.16.0",
+    "aio-remeha-modbus==6.0.0",
     "python-dateutil==2.9.0.post0",
     "serialx"
   ],

@@ -1,13 +1,15 @@
 """Helper methods for entity-related functionality."""
 
+import asyncio
 from collections.abc import Iterable
+from dataclasses import dataclass
 from typing import overload
 
 from aio_remeha_modbus.gtw08.climate_zone import ClimateZone
 from homeassistant.components.climate.const import DOMAIN as ClimatePlatform
 from homeassistant.components.switch.const import DOMAIN as SwitchPlatform
 from homeassistant.const import STATE_ON, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.remeha_modbus.blend.scheduler.const import SchedulerDomain
@@ -159,3 +161,64 @@ def is_schedule_sync_enabled(hass: HomeAssistant) -> bool:
         return False
 
     return hass.states.get(schedule_sync_switch) == STATE_ON
+
+
+@dataclass(frozen=True)
+class EntityHandle:
+    """A handle for finding an entity based on its `unique_id`."""
+
+    domain: str
+    """The component domain of the entity, e.g. 'number' or 'light'."""
+
+    platform: str
+    """The integration the entity resides in, e.g. 'remeha_modbus'."""
+
+    unique_id: str
+    """The unique id of the entity."""
+
+
+async def async_get_entity_id(hass: HomeAssistant, handle: EntityHandle) -> str:
+    """Return the entity id of the entity described by `handle`.
+
+    Platforms are set up concurrently, so the entity may not be registered yet
+    when this is called. Waits for the entity registry update event in that case.
+
+    Args:
+        hass (HomeAssistant): The HA instance.
+        handle (EntityHandle): The handle describing the entity to look up.
+
+    Returns:
+        The `entity_id`.
+
+    """
+
+    registry = er.async_get(hass)
+
+    def lookup() -> str | None:
+        return registry.async_get_entity_id(handle.domain, handle.platform, handle.unique_id)
+
+    if (entity_id := lookup()) is not None:
+        return entity_id
+
+    future: asyncio.Future[str] = hass.loop.create_future()
+
+    @callback
+    def _handle_registry_update(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        if event.data["action"] != "create" or future.done():
+            return
+        if (entity_id := lookup()) is not None:
+            future.set_result(entity_id)
+
+    remove_listener = hass.bus.async_listen(
+        er.EVENT_ENTITY_REGISTRY_UPDATED, _handle_registry_update
+    )
+
+    # The entity may have been registered between the lookup above and the subscription.
+    if (entity_id := lookup()) is not None:
+        remove_listener()
+        return entity_id
+
+    try:
+        return await future
+    finally:
+        remove_listener()
